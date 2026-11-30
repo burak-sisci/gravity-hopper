@@ -35,6 +35,9 @@ const PX_PER_M: float = 50.0
 ## Tur başında çöküş duvarının oyuncunun altındaki mesafesi ve en fazla mesafe (GDD §14).
 @export_range(5.0, 60.0, 1.0, "suffix:m") var wall_start_distance: float = 20.0
 @export_range(10.0, 80.0, 1.0, "suffix:m") var wall_max_distance: float = 30.0
+## Gerilim başlangıcı (D-13, M6-12): duvar oyuncuya bu mesafeden yakınken vinyet ve gerilim sesi
+## açılır; her ekran oranında aynı (görsel duvar ekranın altına ondan önce ya da sonra girebilir).
+@export_range(5.0, 60.0, 1.0, "suffix:m") var wall_tension_distance: float = 20.0
 ## Duvarı iten ve çeken olaylar (GDD §14): Glimmer, kıl payı, kalkanla darbe (M2-16).
 @export_range(0.0, 5.0, 0.5, "suffix:m") var glimmer_push: float = 1.0
 @export_range(0.0, 10.0, 0.5, "suffix:m") var near_miss_push: float = 3.0

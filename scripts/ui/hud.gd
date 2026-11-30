@@ -133,7 +133,7 @@ func _on_run_started(_run_seed: int, start_sector: int) -> void:
 	_refresh()
 
 
-## Duvar ekrana girince kenarlar kızarır; oyuncuya yaklaştıkça koyulaşır.
+## Duvar gerilim mesafesine girince kenarlar kızarır; oyuncuya yaklaştıkça koyulaşır.
 func _on_wall_proximity_changed(ratio: float) -> void:
 	_vignette.modulate.a = ratio * VIGNETTE_MAX_ALPHA
 

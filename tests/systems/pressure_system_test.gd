@@ -1,15 +1,23 @@
 extends GdUnitTestSuite
 ## Çöküş duvarı (M2-15, architecture.md §8.4): sürünme, itme/çekme, duvar ölümü; gerçek turda
 ## görselin yeri, yakınlık yayını, Glimmer ve kıl payı itmesi.
+## D-13 (M6-12, ADR-116): mıknatısın çektiği Glimmer cüzdana girer ama duvarı yalnızca oyuncu onu
+## mıknatıssız da alacak idiyse iter; gerilim (yakınlık) her ekran oranında aynı mesafede başlar.
 
+const UI := preload("res://tests/ui/ui_acceptance.gd")
 const RUN_SCENE: PackedScene = preload("res://scenes/levels/run.tscn")
 const SECTORS: SectorCatalog = preload("res://data/sectors/sector_catalog.tres")
 const GLIMMER_SCENE: PackedScene = preload("res://scenes/entities/glimmer.tscn")
 const TUNING_PATH: String = "res://data/tuning/default_tuning.tres"
 const DT: float = 1.0 / 60.0
+## En yüksek mıknatıs seviyesinin menzili (m; data/upgrades/magnet.tres).
+const FULL_MAGNET_M: float = 5.0
+## Yakınlık 0,01'lik adımlarla yayılır (Run.PROXIMITY_STEP); oranlar arası pay.
+const PROXIMITY_TOLERANCE: float = 0.011
 
 var _deaths: Array[GameTypes.DeathCause] = []
 var _proximities: Array[float] = []
+var _collect_listener: Callable = Callable()
 
 
 func before_test() -> void:
@@ -22,6 +30,9 @@ func before_test() -> void:
 func after_test() -> void:
 	Events.player_died.disconnect(_on_player_died)
 	Events.wall_proximity_changed.disconnect(_on_proximity)
+	if _collect_listener.is_valid() and Events.glimmer_collected.is_connected(_collect_listener):
+		Events.glimmer_collected.disconnect(_collect_listener)
+	_collect_listener = Callable()
 	Events.debug_invincibility_changed.emit(false)
 
 
@@ -89,6 +100,61 @@ func test_glimmer_pushes_the_wall() -> void:
 	assert_float(pressure.distance_m).is_equal_approx(21.0, 0.0001)
 
 
+## Mıknatıs oyuncunun yolundan uzaktaki Glimmer'ı getirir: cüzdana girer, duvar itilmez. Oyuncu sol
+## duvarda tırmanır (x ≈ -425); Glimmer 255 px sağda: mıknatısla yakalanır (menzil 343 px), ama
+## mıknatıssız toplama uzaklığının (93 px) dışında.
+func test_magnet_glimmer_off_the_path_does_not_push() -> void:
+	var run: Run = _start(0.0, [Vector2(-170, -200)], FULL_MAGNET_M)
+	var pressure: PressureSystem = run.get_node("%PressureSystem") as PressureSystem
+	var collected: Array[int] = _collect_events()
+	await _until_collected(collected)
+	await _frames(120)
+	assert_int(collected.size()).is_equal(1)
+	assert_float(pressure.distance_m).is_equal(20.0)
+
+
+## Oyuncunun yolundaki Glimmer'ı mıknatıs erken yakalasa da oyuncu onun yerinden geçince duvar
+## itilir (mıknatıssız da alacaktı).
+func test_magnet_glimmer_on_the_path_still_pushes() -> void:
+	var run: Run = _start(0.0, [Vector2(-400, -200)], FULL_MAGNET_M)
+	var pressure: PressureSystem = run.get_node("%PressureSystem") as PressureSystem
+	var collected: Array[int] = _collect_events()
+	await _until_collected(collected)
+	# Mıknatıs getirdi: toplandığı anda oyuncu henüz yerine varmadı.
+	assert_float(pressure.distance_m).is_equal(20.0)
+	await _frames(120)
+	assert_int(collected.size()).is_equal(1)
+	assert_float(pressure.distance_m).is_equal_approx(21.0, 0.0001)
+
+
+## Gerilim başlangıcı (yakınlığın 0'dan çıktığı mesafe) 11 ekran oranında aynı: yakınlık yalnızca
+## duvarın mesafesine bağlı. Eski hesapta (ekranın alt kenarına göre) 10 m'de 16:9'da 0,04 iken
+## 9:23'te 0,63 çıkıyordu.
+func test_tension_starts_at_the_same_distance_on_every_aspect() -> void:
+	var tension: float = (ResourceLoader.load(TUNING_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+			as TuningConfig).wall_tension_distance
+	var probes: Array[float] = [tension + 1.0, tension - 1.0, tension * 0.5]
+	var expected: Array[float] = [0.0, 1.0 / tension, 0.5]
+	var problems: Array[String] = []
+	for aspect: float in UI.ASPECTS:
+		var viewport: SubViewport = SubViewport.new()
+		viewport.size = UI.canvas_size(aspect)
+		add_child(viewport)
+		var run: Run = _start(0.0, [], 0.0, viewport)
+		var pressure: PressureSystem = run.get_node("%PressureSystem") as PressureSystem
+		await _frames(5)
+		for i: int in probes.size():
+			pressure.distance_m = probes[i]
+			await _frames(2)
+			var shown: float = _proximities.back()
+			if absf(shown - expected[i]) > PROXIMITY_TOLERANCE:
+				problems.append("%.3f %s: %.1f m'de yakınlık %.3f (beklenen %.3f)" % [
+					aspect, viewport.size, probes[i], shown, expected[i]])
+		viewport.queue_free()
+		await get_tree().process_frame
+	assert_array(problems).override_failure_message("\n".join(problems)).is_empty()
+
+
 func test_near_miss_pushes_the_wall() -> void:
 	var run: Run = _start(0.0, [])
 	var player: Node2D = run.get_node("%Player") as Node2D
@@ -109,12 +175,17 @@ func test_near_miss_pushes_the_wall() -> void:
 	assert_float(pressure.distance_m).is_equal_approx(23.0, 0.0001)
 
 
-## Sürünmesi creep m/sn olan S1 kopyasıyla ve verilen Glimmer'lı tek parçayla tur kurar.
-func _start(creep: float, glimmers: Array[Vector2]) -> Run:
-	var run: Run = auto_free(RUN_SCENE.instantiate()) as Run
+## Sürünmesi creep m/sn olan S1 kopyasıyla ve verilen Glimmer'lı tek parçayla tur kurar
+## (magnet_m > 0: mıknatıslı yük; parent verilmezse test düğümünün altına).
+func _start(creep: float, glimmers: Array[Vector2], magnet_m: float = 0.0,
+		parent: Node = null) -> Run:
+	var run: Run = (RUN_SCENE.instantiate() if parent != null
+			else auto_free(RUN_SCENE.instantiate())) as Run
 	run.tuning = ResourceLoader.load(
 			TUNING_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as TuningConfig
 	run.run_seed = 8
+	run.loadout = RunLoadout.new()
+	run.loadout.magnet_m = magnet_m
 	var sectors: SectorCatalog = SectorCatalog.new()
 	var def: SectorDef = SECTORS.def_at(1).duplicate() as SectorDef
 	def.wall_creep = creep
@@ -133,8 +204,22 @@ func _start(creep: float, glimmers: Array[Vector2]) -> Run:
 	var library: ChunkLibrary = ChunkLibrary.new()
 	library.chunks = [scene]
 	(run.get_node("%ChunkSpawner") as ChunkSpawner).library = library
-	add_child(run)
+	(parent if parent != null else self as Node).add_child(run)
 	return run
+
+
+func _collect_events() -> Array[int]:
+	var collected: Array[int] = []
+	_collect_listener = func(value: int) -> void: collected.append(value)
+	Events.glimmer_collected.connect(_collect_listener)
+	return collected
+
+
+func _until_collected(collected: Array[int]) -> void:
+	for i: int in 300:
+		await get_tree().physics_frame
+		if not collected.is_empty():
+			return
 
 
 func _frames(count: int) -> void:

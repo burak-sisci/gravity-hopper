@@ -10,7 +10,7 @@ extends Node2D
 
 ## Parçadaki bir Glimmer toplandı (M2-13); ChunkSpawner yukarı iletir. at: Glimmer'ın dünyadaki
 ## yeri (M3-11, patlama efekti).
-signal glimmer_collected(value: int, at: Vector2)
+signal glimmer_collected(value: int, at: Vector2, home: Vector2, home_reach: float)
 
 ## Tasarımda bir vuruşun dikey boyu.
 const BEAT_GRID_PX: float = 100.0

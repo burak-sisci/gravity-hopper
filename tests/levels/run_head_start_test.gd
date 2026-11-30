@@ -16,6 +16,10 @@ const MAP_FRAMES: int = 900
 const SETTLE_FRAMES: int = 40
 ## Sıçramanın sonunda oyuncunun bu kadar altındaki (px) Glimmer'lar toplanmış olmalı.
 const SWEPT_MARGIN: float = 50.0
+## En yüksek mıknatıs seviyesinin menzili (m; data/upgrades/magnet.tres).
+const FULL_MAGNET_M: float = 5.0
+## İtiş sayımı için küçük Glimmer itişi (m): duvar en fazla mesafeye dayanmaz.
+const COUNT_PUSH: float = 0.001
 
 var _run: Run
 var _player: Player
@@ -103,6 +107,33 @@ func test_spikes_pass_on_half_beats_after_the_dash() -> void:
 	_free_run()
 
 
+## D-13 (M6-12, ADR-116): mıknatıs sıçramadaki itişleri değiştirmez. Sıçrama geçtiği her Glimmer'ı
+## toplar ve her biri duvarı iter; mıknatıs onları önceden yakalayıp "hayalet"e çevirmemeli.
+## Aynı tohumla mıknatıssız ve tam mıknatıslı sıçramanın sonunda duvar mesafesi aynı.
+func test_magnet_does_not_change_dash_pushes() -> void:
+	var head_start_m: float = CATALOG.get_def(&"head_start").value_at(5)
+	var gaps: Array[float] = []
+	var counts: Array[int] = []
+	for magnet_m: float in [0.0, FULL_MAGNET_M]:
+		var collected: Array[int] = [0]
+		var on_collected: Callable = func(_total: int) -> void: collected[0] += 1
+		Events.glimmer_collected.connect(on_collected)
+		_start(head_start_m, null, magnet_m, COUNT_PUSH)
+		Events.debug_invincibility_changed.emit(true)
+		await _until_dash_ends()
+		Events.glimmer_collected.disconnect(on_collected)
+		gaps.append((_run.get_node("%PressureSystem") as PressureSystem).distance_m)
+		counts.append(collected[0])
+		_free_run()
+	# Sıçrama Glimmer topladı; mıknatıs yalnızca öndekileri erken getirebilir (sayı ≥).
+	assert_int(counts[0]).is_greater(5)
+	assert_int(counts[1]).is_greater_equal(counts[0])
+	var message: String = "mıknatıssız %.4f m, mıknatıslı %.4f m (%d / %d Glimmer)" % [
+		gaps[0], gaps[1], counts[0], counts[1]]
+	assert_float(gaps[1]).override_failure_message(message).is_greater_equal(
+			gaps[0] - COUNT_PUSH * 0.5)
+
+
 func test_map_unchanged_and_no_nodes_created() -> void:
 	_start(0.0, null)
 	Events.debug_invincibility_changed.emit(true)
@@ -128,14 +159,18 @@ func test_map_unchanged_and_no_nodes_created() -> void:
 
 ## Dokunuşsuz bir tur başlatır (gerçek parça kütüphanesi, sabit tohum); head_start_m 0 ise
 ## sıçrama yok.
-func _start(head_start_m: float, pools: ChunkPools) -> void:
+func _start(head_start_m: float, pools: ChunkPools, magnet_m: float = 0.0,
+		glimmer_push: float = -1.0) -> void:
 	_run = RUN_SCENE.instantiate() as Run
 	_run.tuning = ResourceLoader.load(
 			TUNING_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as TuningConfig
+	if glimmer_push >= 0.0:
+		_run.tuning.glimmer_push = glimmer_push
 	_run.run_seed = RUN_SEED
 	_run.chunk_pools = pools
 	var loadout: RunLoadout = RunLoadout.new()
 	loadout.head_start_m = head_start_m
+	loadout.magnet_m = magnet_m
 	_run.loadout = loadout
 	_player = _run.get_node("%Player") as Player
 	add_child(_run)

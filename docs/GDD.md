@@ -1,6 +1,6 @@
 # GRAVITY HOPPER — Oyun Tasarım Belgesi (GDD)
 
-> Son güncelleme: 2026-11-30 (uygulama ikonu ve açılış rengi, M6-06) · 2026-11-23 (kullanıcı kararları: çöküş duvarı dengesi D-13, stüdyo BEŞ Studio ve paket adı; stüdyo giriş ekranı planlandı) · Sürüm 0.1 (ön prodüksiyon)
+> Son güncelleme: 2026-11-30 (çöküş duvarı dengesi uygulandı, M6-12; uygulama ikonu ve açılış rengi, M6-06) · 2026-11-23 (kullanıcı kararları: çöküş duvarı dengesi D-13, stüdyo BEŞ Studio ve paket adı; stüdyo giriş ekranı planlandı) · Sürüm 0.1 (ön prodüksiyon)
 > Bu belge *ne* yaptığımızı anlatır. **Sayısal değerlerin hepsi başlangıç değeridir**; ayar paneliyle oynanarak kesinleşir ve buraya işlenir.
 > Teknik karşılıklar → `architecture.md`. Sıra → `roadmap.md`.
 
@@ -203,7 +203,7 @@ S4 ve S5 paletleri o sektörler eklenirken (M4-11, M4-12) aynı kuralla seçildi
 - **Varış anı (7500 m):** S5'ten Taşma'ya geçilen adımda oynar. Sektör afişinin yerine "BÜYÜK DEPOLAMA BİRİMİ" afişi beyaz (oyuncu rengi) gelir ve 3,5 sn kalır (sektör afişi 2 sn). Oyuncunun çevresinde bütün sektörlerin renklerinde büyük bir parçacık patlaması çıkar ve oyuncuyla birlikte yükselir; kamera hafifçe sarsılır. Özel bir ses çalar ve aynı anda başlayan sektör sesinin yerini alır. Büyük Depo izi açılır (§11).
 - **Final sesi:** Projenin özgün sesi, kodla üretildi (`tools/sfx_synth.py`; örnek ses yok). Alçak bir vuruş, açık beşlilerle (D–A) yükselen bir arpej, yavaş açılan bir akor ve seyrelen pırıltılar; 3 sn. Üçlü yok: majör/minör renk vermez, D'deki iki parçayla çakışmaz. Ses düzeyi öteki büyük anların kuralıyla ölçülerek ayarlandı: telefon bandında müziğin 6 dB üstü.
 - **Final bir kez oynar:** yalnızca S5'ten tırmanarak varınca. Taşma da kontrol noktasıdır; oradan başlayan turda final yoktur.
-- **Taşma:** Hız 22 m/sn'de, çöküş duvarının sürünmesi 0,8 m/sn'de (tavan) kalır. Zorluk ilk 2500 m'de 4'ten 7'ye çıkar, sonra en zor uçta kalır. Bütün tehlikeler ve önceki sektörlerin bütün desenleri gelir; 39 desenin hepsi 22 m/sn'de doğrulayıcıdan geçti.
+- **Taşma:** Hız 22 m/sn'de, çöküş duvarının sürünmesi 0,65 m/sn'de (S5'teki gibi; M6-12'de 0,8'den indi, §14) kalır. Zorluk ilk 2500 m'de 4'ten 7'ye çıkar, sonra en zor uçta kalır. Bütün tehlikeler ve önceki sektörlerin bütün desenleri gelir; 39 desenin hepsi 22 m/sn'de doğrulayıcıdan geçti.
 - **Döngüsel palet:** Taşma S2'nin mor paletiyle başlar; her 500 m'de bir renk dalgasıyla sıradakine geçer: S2 → S3 → S1 → S4 → S5 → yeniden S2. S5'in rengindeyken bozulma glitch'i de gelir. Sıra ölçülerek seçildi: art arda gelen iki palet arasındaki en küçük OKLab farkı 0,284 (yan yana gelen renkler için kural ≥ 0,25). Taşma'yı S1 ile başlatmak S5'ten geçişi 0,157'de bırakıyordu; dalga zor fark edilirdi.
 
 **Sektör geçişi ("nefes alma" anı, 2–3 sn):**
@@ -262,15 +262,30 @@ Tur başında ilk desen parçasına kadar boşluk: 25 m, tam vuruşa yuvarlanır
 
 | Olay | Etki (başlangıç) |
 | --- | --- |
-| Zamanla sürünme | S1: 0,3 m/sn → S5: 0,8 m/sn (Taşma'da da 0,8) |
-| Glimmer toplamak | +1 m (duvarı iter; mıknatısın çektiği Glimmer itmez, D-13 kararı, M6-12) |
+| Zamanla sürünme | S1 0,3 · S2 0,425 · S3 0,55 · S4 0,6 · S5 0,65 m/sn (Taşma'da da 0,65; S4–S6 benzetimle, M6-12) |
+| Glimmer toplamak | +1 m (duvarı iter; mıknatısın uzaktan getirdiği Glimmer itmez, D-13) |
 | Kıl payı geçiş | +3 m |
 | Kalkanla darbe almak | −8 m (duvarı çeker) |
 | Başlangıç mesafesi / en fazla | 20 m / 30 m |
+| Gerilim başlangıcı | 20 m'den yakın (her ekran oranında aynı) |
 
-- Duvar ekrana girdiğinde ekranın iki yan kenarında, koridorun dışında ince kırmızı bir vinyet belirir ve gerilim sesi yükselir. Vinyet koridorun içine taşmaz; engeller hep okunur (M3-09).
+- Duvar oyuncuya 20 m'den yaklaşınca ekranın iki yan kenarında, koridorun dışında ince kırmızı bir vinyet belirir ve gerilim sesi yükselir; duvar yaklaştıkça ikisi de güçlenir. Bu mesafe her ekran oranında aynıdır (M6-12); duvarın kendisi uzun ekranda biraz önce, geniş ekranda biraz sonra görünür. Vinyet koridorun içine taşmaz; engeller hep okunur (M3-09).
 - **Gerilim sesi (M3-16):** duvar yaklaştıkça müzik boğuklaşır (tizleri kısılır, ritim duyulmaya devam eder) ve altta yükselen, perdesi giderek tizleşen bir "bozuk veri" cızırtısı belirir. Duvar uzaklaşınca (Glimmer, kıl payı) ses yumuşakça açılır. Ölümde ve yeni turda hemen biter.
-- **Denge kararı (kullanıcı, 2026-11-23, D-13):** mıknatısla çekilen Glimmer duvarı itmez (Glimmer yine kazanılır); yalnızca oyuncunun yoluna gidip topladığı iter. Gerilim (vinyet ve ses) her ekran oranında duvar oyuncuya aynı mesafedeyken başlar. S4–S6 sürünmesi benzetimle yeniden ayarlanır. Neden: tam mıknatısla duvar neredeyse hiç görünmüyordu ve uyarı ekran oranına göre değişiyordu (ölçüm ADR-104). Uygulama M6-12'de; tablodaki değerler o zamana dek geçerli.
+- **Denge kararı (kullanıcı, 2026-11-23, D-13):** mıknatısla çekilen Glimmer duvarı itmez (Glimmer yine kazanılır); yalnızca oyuncunun yoluna gidip topladığı iter. Gerilim (vinyet ve ses) her ekran oranında duvar oyuncuya aynı mesafedeyken başlar. S4–S6 sürünmesi benzetimle yeniden ayarlanır. Neden: tam mıknatısla duvar neredeyse hiç görünmüyordu ve uyarı ekran oranına göre değişiyordu (ölçüm ADR-104).
+- **Uygulama (M6-12, 2026-11-30, ADR-116):**
+  - *"Oyuncunun yolundaki" Glimmer nasıl anlaşılır (Claude'un varsayımı, gözden geçir):* mıknatıs Glimmer'ı yakaladığı anda yeri not edilir. Oyuncu daha sonra o yerden mıknatıssız toplama uzaklığında (1,5 m + Glimmer'ın yarıçapı) geçerse duvar yine itilir; geçmezse itilmez. Yani mıknatıs Glimmer'ı erken getirir ama duvarı oyuncunun zaten alacağı Glimmer kadar iter. Mıknatısın getirdiği her Glimmer cüzdana girer. Başlangıç Sıçraması sürerken mıknatıs çalışmaz: sıçrama geçtiği her Glimmer'ı zaten toplar ve her biri duvarı iter.
+  - *Hedef bantlar (Claude'un önerisi, gözden geçir):* düzenli oyuncu (yolundaki Glimmer'ın %60'ını alır), mıknatıssız. "Gerilim" = sürenin duvar 20 m'den yakın geçen payı; "yakalanan" = duvarın sektör bitmeden yakaladığı tur payı. Tam mıknatısla gerilim en az alt sınır kadar sürer. Kalıcı test bantların dışında düşer.
+
+    | Sektör | Gerilim bandı | Ölçülen | En çok yakalanan | Ölçülen |
+    | --- | --- | --- | --- | --- |
+    | S1 | %5–20 | %8,0 | 0 | 0 |
+    | S2 | %8–30 | %12,3 | 0 | 0 |
+    | S3 | %15–40 | %22,8 | 0 | 0 |
+    | S4 | %30–55 | %40,1 | %5 | 0 |
+    | S5 | %35–60 | %47,2 | %5 | 0 |
+    | Taşma | %35–60 | %44,4 | %10 | %2,1 |
+
+  - Eski sürünmeyle (S4 0,675, S5–S6 0,8) yeni kuralda düzenli oyuncu S4'te %63, S5'te %86 süre gerilimde kalıyor ve S5'te turların %46'sında, Taşma'da %56'sında yakalanıyordu. Rahat oyuncu (yolundakinin %40'ını alır) yeni değerlerle de S4'ten sonra çoğunlukla yakalanır (S4 %33, S5 %71, Taşma %79): duvar ondan Glimmer ister. Ayrıntılı tablo architecture.md §8.4.
 - **Amaç öldürmek değil, gerilim yaratmaktır.** S1'de duvar çok yavaştır. Pasif ve aşırı temkinli oynayan oyuncu er geç yakalanır; cesur oynayan rahat nefes alır.
 
 ## 15. Kıl payı ve kombo

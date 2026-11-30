@@ -7,7 +7,7 @@
 script = ExtResource("1_sector")
 name_key = &"SECTOR_5_NAME"
 climb_speed = 20.0
-wall_creep = 0.8
+wall_creep = 0.65
 length = 2500.0
 allowed_hazards = Array[StringName]([&"spike", &"gap", &"block", &"laser", &"rotor", &"moving_block"])
 min_difficulty = 4

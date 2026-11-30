@@ -3,13 +3,14 @@ extends Resource
 ## Gerilim karışımı (M3-16, architecture.md §8.8): çöküş duvarı yaklaştıkça müzik boğuklaşır
 ## (Music yolundaki alçak geçiren süzgeç) ve döngülü gerilim sesi yükselir.
 ## data/audio/tension_mix.tres; döngüyü ve volume_db'yi tools/sfx_prep.py hazırlar.
-## Yakınlık Events.wall_proximity_changed'den gelir: 0 duvar ekranın altında, 1 oyuncuya değince.
+## Yakınlık Events.wall_proximity_changed'den gelir: 0 duvar gerilim mesafesinde ya da uzakta
+## (TuningConfig.wall_tension_distance, her ekran oranında aynı), 1 oyuncuya değince.
 
 ## Sessiz sayılan düzey: yakınlık 0'da gerilim sesi bu düzeydedir (çalar zaten durur).
 const SILENT_DB: float = -80.0
 
 @export_group("Süzgeç")
-## Duvar ekrana girerken müziğin kesim frekansı (açık: duyulur bir fark yok).
+## Gerilim başlarken (duvar gerilim mesafesinde) müziğin kesim frekansı (açık: duyulur fark yok).
 @export_range(1000.0, 20000.0, 100.0, "suffix:Hz") var open_hz: float = 12000.0
 ## Duvar oyuncuya değerken kesim frekansı (en boğuk). Müziğin enerjisi 250–600 Hz'de olduğu için
 ## telefon hoparlöründe düzey 2–3 dB düşer; duyulan fark tınıdadır.
@@ -25,7 +26,7 @@ const SILENT_DB: float = -80.0
 @export_range(-40.0, 6.0, 0.1, "suffix:dB") var volume_db: float = 0.0
 ## Yakınlığın üssü: genlik = yakınlık ^ üs. Büyüdükçe ses geç yükselir.
 @export_range(0.25, 4.0, 0.05) var volume_curve: float = 1.5
-## Perde, duvar ekrana girerken.
+## Perde, gerilim başlarken (duvar gerilim mesafesinde).
 @export_range(0.5, 2.0, 0.01) var pitch_far: float = 1.0
 ## Perde, duvar oyuncuya değerken (yükselen perde aciliyet verir).
 @export_range(0.5, 2.0, 0.01) var pitch_near: float = 1.2

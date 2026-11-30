@@ -7,21 +7,28 @@
 
   "current": {
     "milestone": "M6",
-    "task": "M6-12",
-    "task_title": "Çöküş duvarı dengesi",
-    "owner": "claude",
+    "task": "M6-13",
+    "task_title": "Stüdyo giriş ekranı",
+    "owner": "shared",
     "status": "not_started",
-    "note": "Kabul kriteri roadmap'te. M6-06 karar bekliyor (D-16; standard_queue)."
+    "note": "M6'da yapılabilecek 🤖 görev kalmadı: M6-06 karar bekliyor (D-16), M6-13 🤝, M6-07 ve M6-08 👤, M6-09 kilometre taşı kapısı. Sıradaki işler standard_queue'da."
   },
 
   "session": {
     "_aciklama": "Mesai türü (ADR-045): standard = kullanıcı ekran başında, birlikte çalışılır; autonomous = Claude tek başına, yalnızca 🤖 görevler. Kullanıcı başta söyler; söylemezse standard.",
     "mode": "autonomous",
     "started": "2026-11-30",
-    "note": "Otonom mesai 2026-11-30 (kullanıcı: sıradaki bir görevi tamamla, mesaiyi güvenli biçimde sonlandır). Hedef M6-06."
+    "note": "Otonom mesai 2026-11-30 (kullanıcı: sıradaki bir görevi tamamla, mesaiyi güvenli biçimde sonlandır). M6-06 karara takıldı (atlandı), M6-12 bitti; M6'da başka 🤖 görev yok, mesai bitti."
   },
 
   "standard_queue": [
+    {
+      "task": "M6-12",
+      "owner": "user",
+      "added": "2026-11-30",
+      "reason": "Gözden geçir (otonom varsayımlar, ADR-116): (1) 'Oyuncunun yolundaki Glimmer' yorumu: mıknatısın yakaladığı yerden oyuncu mıknatıssız toplama uzaklığında (≈ 1,9 m) geçerse duvar yine itilir, geçmezse itilmez; Glimmer her durumda cüzdana girer. (2) Hedef bantlar (düzenli oyuncu, mıknatıssız; gerilim = duvarın 20 m'den yakın olduğu süre payı): S1 %5–20, S2 %8–30, S3 %15–40, S4 %30–55, S5 ve Taşma %35–60; yakalanma S1–S3 0, S4–S5 ≤ %5, Taşma ≤ %10; tam mıknatısla gerilim en az alt sınır. Ölçülen: %8 / %12 / %23 / %40 / %47 / %44, yakalanma yalnızca Taşma'da %2,1. (3) Sürünme S4 0,675 → 0,6, S5 ve Taşma 0,8 → 0,65. (4) Rahat oyuncu (yolundakinin %40'ını alır) S4'te %33, S5'te %71, Taşma'da %79 yakalanıyor (eskiden %63 / %96 / %100). (5) Yeni yapı telefona yüklenmedi: mesai sonunda telefon bağlı değildi.",
+      "resume": "Telefona yeni yapıyı yükle (kayıt önce yedeklenir), S4–Taşma'da duvarın hissine bak: fazla mı rahat, fazla mı sıkıştırıyor? Bant ya da sürünme değişecekse tests/tools/wall_balance_test.gd ve data/sectors/sector_0[4-6].tres birlikte değişir; tools/wall_balance.gd -- --creep=5:0.7 ile önce denenir."
+    },
     {
       "task": "M6-06",
       "owner": "user",
@@ -287,7 +294,8 @@
     "M6-10",
     "M6-04",
     "M6-11",
-    "M6-05"
+    "M6-05",
+    "M6-12"
   ],
 
   "blockers": [],
@@ -394,10 +402,10 @@
 
   "last_session": {
     "date": "2026-11-30",
-    "summary": "Otonom mesai. M6-06: özgün ikon (branding/icon/*.svg → tools/icon_build.gd), ölçüler kalıcı testte (güvenli alan 31,1/33 dp, 48 dp kontrast en düşük 5,48, zemin = oyun zemini, tek renkli ikon örtüşmesi 1,00, dosyalar kaynakla güncel), Godot boot ekranı görselsiz ve #050A1A. Telefonda tools/phone_launch.py: Android 12+ sistem açılış ekranı açık temada ≈ 0,8–1 sn beyaz; Godot şablonu zemine resim veriyor, düzeltme Gradle ister → D-16, M6-06 atlandı (standard_queue). Denenip geri alınan: boot ekranına düz görsel (fark yok). Kayıt deploy'lardan önce yedeklendi, bayt bayt aynı kaldı; telefonda yeni ikonlu yapı yüklü.",
+    "summary": "Otonom mesai. M6-06 (atlandı, D-16): özgün ikon, ölçüler kalıcı testte (güvenli alan 31,1/33 dp, 48 dp kontrast en düşük 5,48); Godot boot ekranı görselsiz #050A1A; Android sistem açılış ekranı açık temada ≈ 0,8–1 sn beyaz, düzeltme Gradle ister. M6-12 (bitti, ADR-116): mıknatısın uzaktan getirdiği Glimmer cüzdana girer ama duvarı itmez (oyuncunun yolundakini yine iter); gerilim her ekran oranında 20 m'de başlar (TuningConfig.wall_tension_distance; 11 oranda test); sürünme S4 0,6, S5 ve Taşma 0,65 (benzetimle, tools/wall_balance.gd); düzenli oyuncu için bantlar kalıcı testte. Testler bilerek bozuldu: eski kural ve yakınlık 3 test, eski S5 sürünmesi 1 test düşürdü. Tam kontrol TEMİZ. Yeni yapı telefona yüklenmedi (telefon bağlı değildi).",
     "next_steps": [
-      "Sıradaki 🤖: M6-12 (çöküş duvarı dengesi).",
-      "Kullanıcıyla: D-16 (M6-06), standard_queue'daki M6-11, M6-10, M6-03 gözden geçirmeleri, müzik dinleme (ADR-101), M6-13 stüdyo giriş ekranı; isteğe bağlı M6-05 pil ölçümü."
+      "M6'da 🤖 görev kalmadı. Kullanıcıyla: M6-12 gözden geçirmesi (bantlar, 'yoldaki Glimmer' yorumu; önce yeni yapı telefona yüklenir), D-16 (M6-06), M6-13 stüdyo giriş ekranı, M6-07 Play Console hesabı, M6-08 tanıdıklarda test, ardından M6-09 kapısı.",
+      "standard_queue'daki M6-11, M6-10, M6-03 gözden geçirmeleri, müzik dinleme (ADR-101); isteğe bağlı M6-05 pil ölçümü."
     ]
   }
 }

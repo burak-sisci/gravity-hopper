@@ -10,8 +10,12 @@ extends Area2D
 ## Mıknatıs (M4-04): Run oyuncunun yerini ChunkInfo üstünden aşağı verir (attract); menzile
 ## giren Glimmer yakalanır ve toplanana dek oraya akar. Yerini parçanın yerleşimi geri kurar.
 ## Başlangıç Sıçraması (M4-06): oyuncunun geçtiği Glimmer'lar aşağı çağrıyla toplanır (collect).
+## Çöküş duvarı (D-13, M6-12): mıknatısın çektiği Glimmer, yakalandığı yeri (home) ve oyuncunun
+## mıknatıssız toplayacağı uzaklığı (home_reach) bildirir; Run oyuncu oradan geçerse duvarı iter.
 
-signal collected(value: int, at: Vector2)
+## at toplandığı yer; mıknatıs çekmediyse home_reach = 0, çektiyse home yakalandığı yer ve
+## home_reach oyuncunun onu mıknatıssız toplayacağı uzaklık (px).
+signal collected(value: int, at: Vector2, home: Vector2, home_reach: float)
 
 ## Temel değer; kombo çarpanı RunStats'ta uygulanır.
 @export var value: int = 1
@@ -21,6 +25,9 @@ var _taken: bool = false
 var _radius: float = 0.0
 ## Mıknatısın çekiş hızı (px/sn); 0 = yakalanmamış.
 var _pull_speed: float = 0.0
+## Mıknatısın yakaladığı yer ve oradaki mıknatıssız toplama uzaklığı (px; 0 = çekilmedi).
+var _home: Vector2 = Vector2.ZERO
+var _home_reach: float = 0.0
 
 @onready var _shape: CollisionShape2D = $Shape
 @onready var _visual: NeonShape = $Visual
@@ -41,6 +48,7 @@ func _ready() -> void:
 func reset() -> void:
 	_taken = false
 	_pull_speed = 0.0
+	_home_reach = 0.0
 	visible = true
 	_shape.set_deferred("disabled", false)
 
@@ -56,8 +64,11 @@ func set_beat(beat: float) -> void:
 func attract(target: Vector2, magnet: Magnet, delta: float) -> void:
 	if _taken:
 		return
-	if _pull_speed <= 0.0 and not magnet.captures(global_position.distance_to(target), _radius):
-		return
+	if _pull_speed <= 0.0:
+		if not magnet.captures(global_position.distance_to(target), _radius):
+			return
+		_home = global_position
+		_home_reach = magnet.pickup_px(_radius)
 	_pull_speed = magnet.pull_speed(_pull_speed, delta)
 	global_position = global_position.move_toward(target, _pull_speed * delta)
 
@@ -70,7 +81,8 @@ func collect() -> void:
 	visible = false
 	# Fizik bildirimi sırasında şekil değiştirilemez; bir sonraki adımda kapanır.
 	_shape.set_deferred("disabled", true)
-	collected.emit(value, global_position)
+	collected.emit(value, global_position, _home if _home_reach > 0.0 else global_position,
+			_home_reach)
 
 
 func is_taken() -> bool:

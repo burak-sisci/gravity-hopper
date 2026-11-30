@@ -15,8 +15,10 @@ extends Node2D
 ##
 ## Çöküş duvarı (M2-15): PressureSystem mesafeyi tutar; Glimmer ve kıl payı iter. Duvar oyuncuya
 ## varınca Run oyuncuyu öldürür (player_died(WALL)). Görsel CollapseWall oyuncunun mesafe × 50 px
-## altına konur; yakınlık (0 ekranın altında – 1 oyuncuda) Events.wall_proximity_changed ile
-## yayılır.
+## altına konur; yakınlık Events.wall_proximity_changed ile yayılır: 0 duvar wall_tension_distance
+## ya da daha uzaktayken, 1 oyuncuda (D-13, M6-12: her ekran oranında aynı mesafede başlar).
+## Mıknatısın çektiği Glimmer (D-13) cüzdana hemen girer ama duvarı ancak oyuncu onun yakalandığı
+## yerden mıknatıssız toplayacağı kadar yakın geçerse iter (_ghosts).
 ##
 ## Renkler (M3-02): sektörün paleti (SectorPalette) duvarlara ve arka plana (ekranın temizleme
 ## rengi) uygulanır; tur başında anında, sektör geçişinde renk dalgasıyla (yalnızca görsel).
@@ -112,6 +114,8 @@ var _freeze_left: float = 0.0
 var _slow_motion: SlowMotion = SlowMotion.new()
 ## Mıknatıs yükseltmesi (yükte yoksa null).
 var _magnet: Magnet = null
+## Mıknatısın çektiği Glimmer'ların yakalandığı yerler: (x, y, mıknatıssız toplama uzaklığı) px.
+var _ghosts: PackedVector3Array = PackedVector3Array()
 ## Kırılan kalkan bekleniyor mu ve oyuncu hangi y'ye varınca yeniden takılır (M4-05).
 var _shield_due: bool = false
 var _shield_due_y: float = 0.0
@@ -209,8 +213,11 @@ func _physics_process(delta: float) -> void:
 	if _player.position.y <= _next_palette_y:
 		_next_cycle_palette()
 	_update_view()
-	if _magnet != null and _player.is_alive():
+	# Sıçrama geçtiği her Glimmer'ı zaten toplar ve her biri duvarı iter: mıknatıs o sırada
+	# çalışmaz, yoksa onları önceden yakalayıp itişsiz hayalete çevirirdi (D-13, M6-12).
+	if _magnet != null and _player.is_alive() and not _dashing:
 		_chunks.attract(_player.global_position, _magnet, delta)
+		_check_ghosts()
 	_regen_shield()
 	_advance_wave(delta)
 	# Lazerler vuruşla yanıp söner (M2-12); yeni yerleşen parçalar da aynı adımda güncellenir.
@@ -309,12 +316,12 @@ func _on_near_missed() -> void:
 	Events.near_miss.emit(_combo, stats.multiplier)
 
 
-## Duvar görselini oyuncunun altına koyar ve yakınlığı yayar (ekranın altında 0, oyuncuda 1).
+## Duvar görselini oyuncunun altına koyar ve yakınlığı yayar (gerilim mesafesinde 0, oyuncuda 1).
 func _update_wall() -> void:
 	var gap_px: float = TuningConfig.to_px(_pressure.distance_m)
 	_collapse_wall.position = Vector2(0.0, _player.position.y + gap_px)
-	var below_px: float = maxf(_camera.view_bottom() - _player.position.y, 1.0)
-	var proximity: float = clampf(1.0 - gap_px / below_px, 0.0, 1.0)
+	var proximity: float = clampf(
+			1.0 - _pressure.distance_m / maxf(tuning.wall_tension_distance, 0.001), 0.0, 1.0)
 	if absf(proximity - _proximity) >= PROXIMITY_STEP or (proximity == 0.0 and _proximity != 0.0):
 		_proximity = proximity
 		Events.wall_proximity_changed.emit(proximity)
@@ -403,10 +410,27 @@ func _regen_shield() -> void:
 		_player.give_shield()
 
 
-func _on_glimmer_collected(value: int, at: Vector2) -> void:
+func _on_glimmer_collected(value: int, at: Vector2, home: Vector2, home_reach: float) -> void:
 	Events.glimmer_collected.emit(stats.add_glimmer(value * tuning.glimmer_value))
-	_pressure.push(tuning.glimmer_push)
+	if home_reach > 0.0:
+		_ghosts.append(Vector3(home.x, home.y, home_reach))
+		_check_ghosts()
+	else:
+		_pressure.push(tuning.glimmer_push)
 	_effects.glimmer_burst(at)
+
+
+## Mıknatısın çektiği Glimmer'lar (D-13): oyuncu yakalandıkları yerden mıknatıssız toplayacağı
+## kadar yakın geçerse duvar itilir (mıknatıs olmasa da alacaktı); o yerin üstüne çıkınca bırakılır.
+func _check_ghosts() -> void:
+	var at: Vector2 = _player.global_position
+	for i: int in range(_ghosts.size() - 1, -1, -1):
+		var ghost: Vector3 = _ghosts[i]
+		if at.distance_to(Vector2(ghost.x, ghost.y)) <= ghost.z:
+			_pressure.push(tuning.glimmer_push)
+			_ghosts.remove_at(i)
+		elif at.y < ghost.y - ghost.z:
+			_ghosts.remove_at(i)
 
 
 ## Ölümde kısa donma (M3-10, GDD §19): ölümün görüldüğü adımdan death_freeze boyunca dünya

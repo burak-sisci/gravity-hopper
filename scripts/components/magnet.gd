@@ -19,7 +19,13 @@ func _init(tuning: TuningConfig, range_m: float) -> void:
 ## Glimmer'ın merkezinin yakalandığı en büyük uzaklık (px): toplama alanı + mıknatıs menzili +
 ## Glimmer'ın yarıçapı (iki daire değince).
 func reach_px(glimmer_radius: float) -> float:
-	return TuningConfig.to_px(_tuning.pickup_radius + _range_m) + glimmer_radius
+	return pickup_px(glimmer_radius) + TuningConfig.to_px(_range_m)
+
+
+## Mıknatıs olmasa Glimmer'ın toplanacağı uzaklık (px): toplama alanı + Glimmer'ın yarıçapı
+## (çöküş duvarı, D-13: oyuncu mıknatıssız da alacak mıydı?).
+func pickup_px(glimmer_radius: float) -> float:
+	return TuningConfig.to_px(_tuning.pickup_radius) + glimmer_radius
 
 
 func captures(distance: float, glimmer_radius: float) -> bool:

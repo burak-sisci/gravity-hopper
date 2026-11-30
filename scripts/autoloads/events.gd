@@ -37,6 +37,7 @@ signal glimmer_collected(value: int)
 signal record_broken
 signal near_miss(combo: int, multiplier: int)
 signal combo_ended
+## Çöküş duvarının yakınlığı: 0 gerilim mesafesinde ya da uzakta, 1 oyuncuda (Run yayar).
 signal wall_proximity_changed(ratio: float)
 signal beat(index: int)
 

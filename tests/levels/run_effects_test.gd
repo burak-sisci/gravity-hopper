@@ -73,7 +73,7 @@ func test_flip_and_landing_deform_only_the_visual() -> void:
 func test_glimmer_bursts_where_it_was_collected() -> void:
 	await _start_run()
 	var at: Vector2 = Vector2(120.0, _player.position.y - 300.0)
-	(_run.get_node("%ChunkSpawner") as ChunkSpawner).glimmer_collected.emit(1, at)
+	(_run.get_node("%ChunkSpawner") as ChunkSpawner).glimmer_collected.emit(1, at, at, 0.0)
 	var burst: CPUParticles2D = (_run.get_node("%Effects") as Effects).emitters()[
 			Effects.SPARK_EMITTERS]
 	assert_vector(burst.global_position).is_equal(at)
@@ -105,7 +105,7 @@ func test_node_count_stays_constant_during_a_run() -> void:
 	for i: int in 8:
 		_tap()
 		await _frames(TRANSIT_FRAMES)
-		spawner.glimmer_collected.emit(1, _player.position + Vector2(0.0, -200.0))
+		spawner.glimmer_collected.emit(1, _player.position + Vector2(0.0, -200.0), Vector2.ZERO, 0.0)
 	Events.debug_invincibility_changed.emit(false)
 	_player.die(GameTypes.DeathCause.WALL)
 	await _frames(30)

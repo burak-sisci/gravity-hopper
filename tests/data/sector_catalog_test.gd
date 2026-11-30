@@ -52,10 +52,11 @@ func test_values_match_design() -> void:
 		assert_float(def.length).is_equal(expected[i].y)
 		assert_str(String(def.name_key)).is_equal("SECTOR_%d_NAME" % (i + 1))
 		assert_int(def.min_difficulty).is_less_equal(def.max_difficulty)
-	# Çöküş duvarının sürünmesi GDD §14 (S1 0,3 → S5 0,8; Taşma tavanda kalır).
-	assert_float(SECTORS.def_at(4).wall_creep).is_equal_approx(0.675, 0.0001)
-	assert_float(SECTORS.def_at(5).wall_creep).is_equal_approx(0.8, 0.0001)
-	assert_float(SECTORS.def_at(6).wall_creep).is_equal_approx(0.8, 0.0001)
+	# Çöküş duvarının sürünmesi GDD §14 (S1 0,3 → S5 0,65; Taşma S5'teki gibi). S4–S6 benzetimle
+	# kalibre edildi (M6-12, ADR-116); dengenin kendisi tests/tools/wall_balance_test.gd'de.
+	assert_float(SECTORS.def_at(4).wall_creep).is_equal_approx(0.6, 0.0001)
+	assert_float(SECTORS.def_at(5).wall_creep).is_equal_approx(0.65, 0.0001)
+	assert_float(SECTORS.def_at(6).wall_creep).is_equal_approx(0.65, 0.0001)
 	# Dönen şekil ve hareketli blok S4'te gelir (GDD §6); S5 ve Taşma bütün tehlikeleri karıştırır.
 	for hazard: StringName in [&"rotor", &"moving_block"]:
 		assert_bool(SECTORS.def_at(3).allowed_hazards.has(hazard)).is_false()

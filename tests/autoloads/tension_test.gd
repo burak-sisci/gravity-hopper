@@ -67,7 +67,8 @@ func test_filter_and_sound_follow_the_wall() -> void:
 	assert_float(AudioManager.music_lowpass().cutoff_hz).is_less(half)
 	assert_float(player.volume_db).is_greater(quiet)
 	assert_float(player.pitch_scale).is_greater(low)
-	# Duvar ekrandan çıkınca süzgeç kapanır, ses durur (işlemci harcanmaz).
+	# Duvar gerilim mesafesinden uzaklaşınca (yakınlık 0) süzgeç kapanır, ses durur (işlemci
+	# harcanmaz).
 	Events.wall_proximity_changed.emit(0.0)
 	await _frames(SETTLE_FRAMES)
 	assert_float(AudioManager.heard_proximity()).is_equal(0.0)
