@@ -52,6 +52,10 @@ visible = false
 unique_name_in_owner = true
 visible = false
 
+[node name="IntroLayer" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+layer = 50
+
 [node name="Debug" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
 layer = 100

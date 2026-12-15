@@ -15,9 +15,15 @@ extends Node
 ## (Events.retry_requested) yeni turu kurar. Ölü tur ekranın arkasında donmuş kalır.
 ## Mağaza (M5-04) durum SHOP iken açıktır; menüdeki gibi tur kaldırılır.
 ## Duraklatma ekranı (M5-06) durum PAUSED iken açıktır; tur ekranın arkasında donmuş bekler.
+## Stüdyo girişi (M6-13): işlemdeki ilk açılışta (arka plandan dönüşte değil; debug'da `--no-intro`
+## ile atlanır) IntroLayer'a giriş ekranı kurulur; menü ya da ilk tur giriş bitince (`finished`)
+## kurulur. Giriş sürerken GameManager BOOT durumunda kalır: tur ve menü açılmaz, o sırada gelen
+## tur istekleri (debug `--start-sector=`) girişten sonraya ertelenir ya da yok sayılır.
 
 const DEBUG_LAYER_PATH: String = "res://scenes/debug/debug_layer.tscn"
 const RUN_SCENE: PackedScene = preload("res://scenes/levels/run.tscn")
+const INTRO_SCENE: PackedScene = preload("res://scenes/ui/studio_intro.tscn")
+const INTRO_TUNING: TuningConfig = preload("res://data/tuning/default_tuning.tres")
 
 var _run: Run
 ## Yeni turların başladığı sektör: açılışta seçili kontrol noktası (Progression.start_sector);
@@ -27,6 +33,9 @@ var _start_sector: int
 var _auto_quality: AutoQuality = AutoQuality.new()
 ## Önceki karenin gerçek zamanı (µs; Engine.time_scale'den bağımsız).
 var _last_frame_usec: int = 0
+## Süren stüdyo girişi (yoksa null) ve girişte gelen başlat isteği (giriş bitince tur başlar).
+var _intro: StudioIntro
+var _start_after_intro: bool = false
 
 @onready var _world: Node2D = %World
 @onready var _chunk_pools: ChunkPools = %ChunkPools
@@ -37,6 +46,7 @@ var _last_frame_usec: int = 0
 @onready var _shop: ShopScreen = %ShopScreen
 @onready var _pause: PauseScreen = %PauseScreen
 @onready var _ui: CanvasLayer = %UI
+@onready var _intro_layer: CanvasLayer = %IntroLayer
 
 
 func _ready() -> void:
@@ -52,10 +62,41 @@ func _ready() -> void:
 	Events.play_requested.connect(_start_run)
 	Events.app_state_changed.connect(_on_app_state_changed)
 	_start_sector = Progression.start_sector
-	if GameManager.launch_state() == GameTypes.AppState.MENU:
+	if StudioIntro.should_show(get_tree().current_scene == self, OS.get_cmdline_user_args()):
+		_show_intro()
+	else:
+		_launch()
+
+
+## Açılış durumuna geçer: ana menü ya da (ilk açılış deneyimi bitmemişse) doğrudan ilk tur.
+func _launch() -> void:
+	if GameManager.launch_state() == GameTypes.AppState.MENU and not _start_after_intro:
 		GameManager.change_state(GameTypes.AppState.MENU)
 	else:
 		_start_run()
+
+
+## Stüdyo girişini kurar ve başlatır; bitince açılış akışı sürer.
+func _show_intro() -> void:
+	_intro = INTRO_SCENE.instantiate() as StudioIntro
+	_intro_layer.add_child(_intro)
+	_apply_safe_area()
+	_intro.finished.connect(_on_intro_finished)
+	# Giriş, açılacak ekranın zeminine solar (menü zemini; ilk turda oyunun temizleme rengi):
+	# hand-over'da renk sıçraması olmaz.
+	if GameManager.launch_state() == GameTypes.AppState.MENU:
+		_intro.set_handover_color(_menu.background_color())
+	_intro.start(INTRO_TUNING)
+	Events.studio_intro_started.emit()
+
+
+func _on_intro_finished() -> void:
+	var skipped: bool = _intro.was_skipped()
+	_intro_layer.remove_child(_intro)
+	_intro.queue_free()
+	_intro = null
+	Events.studio_intro_finished.emit(skipped)
+	_launch()
 
 
 ## Arayüz ekranlarını cihazın güvenli alanına (çentik, kamera deliği) alır; zeminleri tam ekran
@@ -66,6 +107,9 @@ func _apply_safe_area() -> void:
 	for screen: Node in _ui.get_children():
 		if screen is Control:
 			SafeArea.fit(screen as Control, shift)
+	# Giriş tam ekran kalır (zemin); yalnızca tasarım tahtası güvenli alana sığar.
+	if _intro != null:
+		_intro.set_insets(shift)
 	if OS.is_debug_build():
 		print("SAFE insets=%s shift=%s safe_area=%s window=%s canvas=%s" % [insets, shift,
 				DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(),
@@ -75,6 +119,8 @@ func _apply_safe_area() -> void:
 ## Varsa eski turu kaldırır, yeni tohumla yeni bir tur kurar ve GameManager'a bildirir.
 ## Turlar arasında düğüm oluşturmak serbesttir; tur sırasında yasaktır (.clauderules §6).
 func _start_run() -> void:
+	if _intro != null:
+		return
 	_remove_run()
 	var run_seed: int = GameManager.new_run_seed()
 	_run = RUN_SCENE.instantiate() as Run
@@ -118,6 +164,8 @@ func _apply_quality() -> void:
 
 func _on_start_requested(sector: int) -> void:
 	_start_sector = sector
+	if _intro != null:
+		_start_after_intro = true
 	_start_run()
 
 

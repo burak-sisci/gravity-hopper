@@ -131,6 +131,13 @@ const PX_PER_M: float = 50.0
 ## (GDD §9.1; S1 ve S2'yi geçen tur 10 + 20 alır; M4-14 benzetimiyle seçildi).
 @export_range(0, 500, 5, "suffix:Glimmer") var sector_bonus: int = 10
 
+@export_group("Stüdyo girişi")
+## Tasarımın tam CSS döngüsü T (M6-13): bütün animasyonlar bu sürede oynar. Giriş ekranı döngünün
+## %93'ünde (logo büyüyüp kaybolunca) uygulamaya geçer; 6 sn'de ≈ 5,58 sn.
+@export_range(3.0, 6.0, 0.1, "suffix:sn") var studio_intro_cycle: float = 6.0
+## Girişe dokunulunca her şeyin oyun zeminine soldurulma süresi.
+@export_range(0.05, 0.3, 0.05, "suffix:sn") var studio_intro_skip_fade: float = 0.25
+
 
 ## Metreyi (ya da m/sn, m/sn²) piksele çevirir.
 static func to_px(meters: float) -> float:

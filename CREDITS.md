@@ -14,7 +14,7 @@
 
 | Varlık | Kaynak | Yazar | Lisans | Kullanıldığı yer |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | — |
+| BEŞ Studio logosu (vektör yollar, `data/branding/studio_logo.tres`; ekibin açılış animasyonu tasarımından, 2026-12-15) | Stüdyonun kendisi: ekibin açılış animasyonu tasarımı (`BES-Studio.dc.html`) | BEŞ Studio ekibi (ortak üretim) | Stüdyonun kendi eseri (bütün haklar BEŞ Studio'da) | Stüdyo giriş ekranı (`scenes/ui/studio_intro.tscn`; M6-13) |
 
 ## Sesler ve müzik
 
@@ -53,6 +53,7 @@ Kenney ses paketlerinden (CC0; atıf zorunlu değil ama veriliyor). Dosyalar de�
 | Font | Kaynak | Lisans | Kullanıldığı yer |
 | --- | --- | --- | --- |
 | Exo 2, Version 2.010 (`Exo2[wght].ttf`, değişken ağırlık; google/fonts `ofl/exo2`, blob `9cb2018`, 2026-10-15'te indirildi, değiştirilmedi). Copyright 2013 The Exo 2 Project Authors | [github.com/googlefonts/Exo-2.0](https://github.com/googlefonts/Exo-2.0) · [fonts.google.com/specimen/Exo+2](https://fonts.google.com/specimen/Exo+2) | [SIL OFL 1.1](https://openfontlicense.org) (`assets/fonts/exo2_OFL.txt`) | Oyunun tüm yazıları (`assets/fonts/exo2.ttf`; kalın kesim `exo2_bold.tres`, M3-17) |
+| Unbounded, Version 1.701 (`Unbounded[wght].ttf`, değişken ağırlık; google/fonts `ofl/unbounded`, blob `e3c064d`, 2026-12-15'te indirildi; wght 800 ve 300 durağan örnekleri, sırasıyla B,E,S ve S,t,u,d,i,o harflerine kırpıldı, fontTools 4.62.0 ile). Copyright 2022 The Unbounded Project Authors | [github.com/googlefonts/unbounded](https://github.com/googlefonts/unbounded) · [fonts.google.com/specimen/Unbounded](https://fonts.google.com/specimen/Unbounded) | [SIL OFL 1.1](https://openfontlicense.org) (`assets/fonts/unbounded_OFL.txt`) | BEŞ Studio yazısı, stüdyo giriş ekranı (`assets/fonts/unbounded_bes_800.ttf`, `unbounded_studio_300.ttf`; M6-13) |
 
 ## Geliştirme araçları ve eklentileri (yayın sürümüne girmez)
 
@@ -60,13 +61,14 @@ Kenney ses paketlerinden (CC0; atıf zorunlu değil ama veriliyor). Dosyalar de�
 | --- | --- | --- | --- | --- |
 | numpy ([numpy.org](https://numpy.org)) + soundfile ([bastibe/python-soundfile](https://github.com/bastibe/python-soundfile)) | numpy 2.5.4, soundfile 0.14.0 (libsndfile 1.2.2 içinde) | BSD-3-Clause (numpy, soundfile); libsndfile LGPL-2.1 | `tools/music/` (müzik üreteci, M3-21; M2-20'de `tools/music_prep.py`) ve `tools/sfx_prep.py` (efekt ses düzeyi ölçümü, M3-15), `tools/sfx_synth.py` (özgün efekt sesi üretimi, M4-13). Yalnızca geliştirme ortamında (`%LOCALAPPDATA%\gravity-hopper\venv`); oyuna ve depoya girmez, ürettiği ses dosyaları bu lisanslara bağlı değil | ✅ M2-20'de kuruldu; LGPL istisnası ADR-103 (kullanıcı kararı D-14, 2026-11-23) |
 | gdtoolkit (`gdlint`) ([Scony/godot-gdscript-toolkit](https://github.com/Scony/godot-gdscript-toolkit)) | 4.5.0 (bağımlılıklar: lark 1.2.2, docopt-ng 0.9.0, radon 6.0.1, PyYAML 6.0.3) | MIT | Kod denetimi. Python paketi; proje dışındaki sanal ortamda (`%LOCALAPPDATA%\gravity-hopper\venv`), depoda değil | ✅ M0-12'de kuruldu |
+| fontTools ([fonttools/fonttools](https://github.com/fonttools/fonttools)) | 4.62.0 | MIT | Unbounded değişken fontundan durağan örnek çıkarma ve harf kırpma (`varLib.instancer`, `subset`; M6-13). Yalnızca geliştirme ortamında (`%LOCALAPPDATA%\gravity-hopper\venv`); oyuna ve depoya girmez, ürettiği font dosyaları OFL kapsamında | ✅ M6-13'te kuruldu |
 | godot-debug-menu ([godot-extended-libraries/godot-debug-menu](https://github.com/godot-extended-libraries/godot-debug-menu)), © 2023-present Hugo Locurcio and contributors | commit `ff12461` (2025-11-19; v1.2.0 + 7 düzeltme) | MIT (`addons/debug_menu/LICENSE.md`) | FPS ve kare süresi ölçümü, yalnızca debug build. Yalnızca `debug_menu.gd`, `.tscn`, `.uid` ve lisans alındı; editör eklentisi alınmadı | ✅ M0-09'da eklendi |
 | gdUnit4 ([godot-gdunit-labs/gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4)), © 2023 Mike Schulze | 6.2.2 (Godot 4.5–4.7.1 için listelenmiş, 4.7.2'de denendi) | MIT (`addons/gdUnit4/LICENSE`) | Otomatik testler (`tests/`), `tools/check.ps1` 8. adım. Dışa aktarmada dışlanır (`addons/gdUnit4/*`) | ✅ M2-01'de eklendi |
 
-## Stüdyo kimliği (henüz oyunda değil)
+## Stüdyo kimliği (kaynak dosyalar, oyunda değil)
 
-> Kaynak dosyalar `branding/` altında; klasörde `.gdignore` olduğu için Godot içe aktarmaz ve oyuna girmez. Oyuna giren sürüm (M6-13) yukarıdaki **Görseller** tablosuna ve Hakkında kataloğuna (`data/credits/credits.tres`) taşınır.
+> Kaynak dosyalar `branding/` altında; klasörde `.gdignore` olduğu için Godot içe aktarmaz ve oyuna girmez. Oyuna giren logo (M6-13) yukarıdaki **Görseller** tablosunda ve Hakkında kataloğundadır (`data/credits/credits.tres`): ekibin açılış animasyonu tasarımındaki vektör yolları.
 
 | Varlık | Kaynak | Yazar | Lisans | Durum |
 | --- | --- | --- | --- | --- |
-| BEŞ Studio logosu (`branding/bes_studio_logo.jpeg`, 1254 × 1254 JPEG, 89,6 KB; 2026-11-23'te değiştirilmeden kopyalandı) | Stüdyonun kendisi | BEŞ Studio ekibi (ortak üretim) | Stüdyonun kendi eseri (bütün haklar BEŞ Studio'da) | Kaynak; stüdyo giriş ekranında kullanılacak (M6-13) |
+| BEŞ Studio logosu, kaynak görsel (`branding/bes_studio_logo.jpeg`, 1254 × 1254 JPEG, 89,6 KB; 2026-11-23'te değiştirilmeden kopyalandı) | Stüdyonun kendisi | BEŞ Studio ekibi (ortak üretim) | Stüdyonun kendi eseri (bütün haklar BEŞ Studio'da) | Yalnızca kaynak; oyuna girmez |

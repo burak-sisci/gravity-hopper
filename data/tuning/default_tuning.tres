@@ -47,3 +47,5 @@ revive_clear_behind = 3.0
 revive_wall_distance = 20.0
 sector_bonus = 10
 glimmer_value = 1
+studio_intro_cycle = 6.0
+studio_intro_skip_fade = 0.25

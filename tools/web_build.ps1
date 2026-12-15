@@ -1,12 +1,13 @@
 ﻿# Web sürümünü hazırlar (M1-13, architecture.md §14): yayın çıktısı + itch.io'ya yüklenecek zip.
 # Kullanım: powershell -NoProfile -ExecutionPolicy Bypass -File tools/web_build.ps1 [-Smoke] [-Shot <png>]
-# -Smoke: ayrıca debug çıktısını yerel sunucuda görünmez Edge/Chrome ile açar; olay günlüğünü
+# -Smoke: ayrıca debug çıktısını yerel sunucuda görünmez Edge/Chrome ile açar (stüdyo girişi ≈ 5,6 sn
+#         sürer, yavaş yazılım çizicide daha uzun: bu yüzden bekleme 40 sn); olay günlüğünü
 #         (EVENT satırları) ve isteğe bağlı ekran görüntüsünü (-Shot) gösterir. Oyun açılmadıysa çıkış 1.
 param(
 	[string]$Godot = "C:\Users\burak\Godot\Godot_v4.7.2-stable_win64_console.exe",
 	[switch]$Smoke,
 	[string]$Shot = "",
-	[int]$WaitSeconds = 15
+	[int]$WaitSeconds = 40
 )
 
 $root = Split-Path -Parent $PSScriptRoot

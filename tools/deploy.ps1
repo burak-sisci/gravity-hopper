@@ -1,10 +1,13 @@
 ﻿# Oyunu telefona kabloyla yükler: dışa aktar → yükle → başlat → (isteğe bağlı) ekran görüntüsü → Godot günlüğü.
 # Kullanım: powershell -NoProfile -ExecutionPolicy Bypass -File tools/deploy.ps1 [-Screenshot <png yolu>]
 # Çıkış kodu: 0 = başarılı, 1 = dışa aktarma/yükleme hatası, 2 = telefon bağlı değil.
+# Stüdyo girişi (M6-13) soğuk açılışta ≈ 5,6 sn sürer: ekran görüntüsü menüyü (ya da ilk turu)
+# göstersin diye bekleme 10 sn. Girişsiz ölçüm için export_presets.cfg'ye geçici
+# `command_line/extra_args` = "-- --no-intro" yazılır (yalnızca debug yapısında geçerli).
 param(
 	[string]$Godot = "C:\Users\burak\Godot\Godot_v4.7.2-stable_win64_console.exe",
 	[string]$Screenshot = "",
-	[int]$WaitSeconds = 4
+	[int]$WaitSeconds = 10
 )
 
 $root = Split-Path -Parent $PSScriptRoot

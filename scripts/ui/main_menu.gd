@@ -9,6 +9,8 @@ extends Control
 
 ## Sektör adları ve renkleri.
 @export var sectors: SectorCatalog
+## Tam ekran zemin (stüdyo girişi bu renge solar).
+@export var backdrop: ColorRect
 
 @onready var _title: NeonLabel = %Title
 @onready var _wallet: NeonLabel = %Wallet
@@ -36,6 +38,11 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		refresh()
+
+
+## Menünün tam ekran zemin rengi (stüdyo girişi bu renge solar; Main okur).
+func background_color() -> Color:
+	return backdrop.color
 
 
 ## Menüyü gösterir ve değerleri yeniden okur.

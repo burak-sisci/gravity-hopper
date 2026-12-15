@@ -5,7 +5,9 @@ plan işiyle dolunca oyunun iş parçacığı sıra bekliyor. Kare süresi tek b
 aynı anda toplam CPU kullanımı, çekirdek frekansı ve sınırı, GPU doluluğu ve sıcaklık gerekir.
 
 Önce ölçüm yapısı yüklenir (export_presets.cfg'ye geçici `command_line/extra_args`, ör.
-`-- --invincible --start-sector=3 --perf=15.1 --auto-tap=0.5`; deploy.ps1; dosya geri alınır).
+`-- --no-intro --invincible --start-sector=3 --perf=15.1 --auto-tap=0.5`; deploy.ps1; dosya geri
+alınır). `--no-intro` şart: stüdyo girişi (M6-13) ≈ 5,6 sn sürer, ölçüm evreleri ve tur başlangıcı onunla
+kayar.
 
   python -I tools/phone_perf.py capture --out <klasör> [--seconds 470] [--save <kayıt.json>]
          [--top] [--burn "60:8 150:4"] [--burn-sec 10]

@@ -2,26 +2,33 @@
   "_aciklama": "Projenin anlık durumu. Claude her oturum başında okur, her görev sonunda günceller (CLAUDE.md > Planlama rutini). Görev tanımları docs/roadmap.md'de; bu dosya yalnızca durumu tutar ve durumun tek doğru kaynağıdır.",
   "schema_version": 1,
   "project": "Gravity Hopper",
-  "updated": "2026-11-30",
+  "updated": "2026-12-15",
   "phase": "pre-production",
 
   "current": {
     "milestone": "M6",
-    "task": "M6-13",
-    "task_title": "Stüdyo giriş ekranı",
+    "task": "M6-06",
+    "task_title": "Uygulama ikonu: kullanıcının tasarımı",
     "owner": "shared",
-    "status": "not_started",
-    "note": "M6'da yapılabilecek 🤖 görev kalmadı: M6-06 karar bekliyor (D-16), M6-13 🤝, M6-07 ve M6-08 👤, M6-09 kilometre taşı kapısı. Sıradaki işler standard_queue'da."
+    "status": "in_progress",
+    "note": "Kullanıcı 2026-12-15'te kendi ikon tasarımını verdi ('Gravity Hopper uygulama ikonu-project' klasörü, SonIcon.dc.html: siyah daire içinde altıgen ve iki çekirdek). Önceki iptal ('ikon değişmesin') bu istekle geçersiz. D-16 (sistem açılış ekranının beyaz zemini) hâlâ açık."
   },
 
   "session": {
     "_aciklama": "Mesai türü (ADR-045): standard = kullanıcı ekran başında, birlikte çalışılır; autonomous = Claude tek başına, yalnızca 🤖 görevler. Kullanıcı başta söyler; söylemezse standard.",
-    "mode": "autonomous",
-    "started": "2026-11-30",
-    "note": "Otonom mesai 2026-11-30 (kullanıcı: sıradaki bir görevi tamamla, mesaiyi güvenli biçimde sonlandır). M6-06 karara takıldı (atlandı), M6-12 bitti; M6'da başka 🤖 görev yok, mesai bitti."
+    "mode": "standard",
+    "started": "2026-12-15",
+    "note": "Standart mesai 2026-12-15 (kullanıcı türü söylemedi). Kullanıcı M6-13 için açılış animasyonu tasarımını verdi (bes-acilis-animasyonu klasörü)."
   },
 
   "standard_queue": [
+    {
+      "task": "M6-13",
+      "owner": "user",
+      "added": "2026-12-15",
+      "reason": "Telefon ölçümü ve his (ADR-117). Kullanıcı isteğiyle ölçüm emülatörde yapıldı (gh_low720: ek bekleme +5,29 / +5,58 sn ≤ 6,08). Redmi'de yapılacak: (1) tools/phone_startup.py ile taban (önceki yapı) ve yeni yapı sırayla 5'er soğuk açılış, ek süre ≤ 6,08 sn; (2) tools/phone_launch.py ile beyaz kare yok; (3) hareketin, sürenin, 'Studio' yazısının inceliği ve solmaların hissi. Bilinen sapmalar: yazıda bulanıklık yok, köşeler gönye, parlama yuvarlak kırpmasız.",
+      "resume": "Önce telefondaki kayıt yedeklenir (run-as cat files/savegame_debug.json), deploy.ps1, sonra python tools/phone_startup.py --runs 5. Taban için 4b221a8'den ARM APK'si gerekir."
+    },
     {
       "task": "M6-12",
       "owner": "user",
@@ -295,7 +302,8 @@
     "M6-04",
     "M6-11",
     "M6-05",
-    "M6-12"
+    "M6-12",
+    "M6-13"
   ],
 
   "blockers": [],
@@ -401,7 +409,9 @@
   },
 
   "last_session": {
-    "date": "2026-11-30",
+    "date": "2026-12-15",
+    "summary_2026_12_15": "Standart mesai. M6-13 bitti (ADR-117): kullanıcının CSS açılış animasyonu Godot'a taşındı (StudioIntro, CssKeyframes, StudioLogo, Unbounded kesitleri), %93'te (5,58 sn) devir, dokunuşla 0,25 sn'de geçiş, arka plandan dönüşte yok; emülatörde ek bekleme +5,29 / +5,58 sn. Telefon ölçümü kullanıcı isteğiyle sona bırakıldı (standard_queue). Sıradaki: kullanıcının yeni ikon tasarımı (M6-06).",
+    "date_previous": "2026-11-30",
     "summary": "Otonom mesai. M6-06 (atlandı, D-16): özgün ikon, ölçüler kalıcı testte (güvenli alan 31,1/33 dp, 48 dp kontrast en düşük 5,48); Godot boot ekranı görselsiz #050A1A; Android sistem açılış ekranı açık temada ≈ 0,8–1 sn beyaz, düzeltme Gradle ister. M6-12 (bitti, ADR-116): mıknatısın uzaktan getirdiği Glimmer cüzdana girer ama duvarı itmez (oyuncunun yolundakini yine iter); gerilim her ekran oranında 20 m'de başlar (TuningConfig.wall_tension_distance; 11 oranda test); sürünme S4 0,6, S5 ve Taşma 0,65 (benzetimle, tools/wall_balance.gd); düzenli oyuncu için bantlar kalıcı testte. Testler bilerek bozuldu: eski kural ve yakınlık 3 test, eski S5 sürünmesi 1 test düşürdü. İki ajanlı gözden geçirme bir hata buldu ve düzeltildi: sıçramada mıknatıs itişleri yutuyordu (57 Glimmer'ın 14'ü); artık sıçrama sürerken mıknatıs çalışmaz (test). Tam kontrol TEMİZ (475 test). Yeni yapı telefona yüklenmedi (telefon bağlı değildi).",
     "next_steps": [
       "M6'da 🤖 görev kalmadı. Kullanıcıyla: M6-12 gözden geçirmesi (bantlar, 'yoldaki Glimmer' yorumu; önce yeni yapı telefona yüklenir), D-16 (M6-06), M6-13 stüdyo giriş ekranı, M6-07 Play Console hesabı, M6-08 tanıdıklarda test, ardından M6-09 kapısı.",

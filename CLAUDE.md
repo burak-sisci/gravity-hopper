@@ -86,7 +86,7 @@ Her kilometre taşının sonunda ve kullanıcı "planlama gözden geçir" dediğ
 - **Telefon bildirimi:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools/notify.ps1 -Message "..."` · `-Read` (yeni mesajlar) · `-Wait` (cevap gelene kadar bekler; arka planda). Konu adı depoda değil: `%LOCALAPPDATA%\gravity-hopper\ntfy_topic.txt`
 - **Web sürümü:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools/web_build.ps1 -Smoke -Shot <scratchpad>/w.png` (yayın çıktısı + `builds/gravity-hopper-web.zip` + görünmez tarayıcıda oyunun açıldığı denemesi)
 - Oyunu çalıştırma: `<godot> --path .`
-- Kare yakalama (Movie Maker): `<godot> --path . [res://scenes/x.tscn] --write-movie <scratchpad>/f.png --fixed-fps 60 --quit-after 40 [-- <kullanıcı argümanları>]`. Kareler pencere boyutunda (450×800) çıkar; asıl görüntü kanıtı telefonun ekran görüntüsüdür.
+- Kare yakalama (Movie Maker): `<godot> --path . [res://scenes/x.tscn] --write-movie <scratchpad>/f.png --fixed-fps 60 --quit-after 40 [-- <kullanıcı argümanları>]` (açılışta 5,6 sn stüdyo girişi oynar; atlamak için `-- --no-intro`). Kareler pencere boyutunda (450×800) çıkar; asıl görüntü kanıtı telefonun ekran görüntüsüdür.
 - JDK 17: `C:\Program Files\Microsoft\jdk-17.0.20.101-hotspot` · Android SDK: `%LOCALAPPDATA%\Android\Sdk`
 - ADB: `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe` · GitHub CLI: `gh` (hesap `burak-sisci`)
 - Oyunun PC'deki kullanıcı verisi (ayar paneli kayıtları dahil): `%APPDATA%\Godot\app_userdata\Gravity Hopper\`

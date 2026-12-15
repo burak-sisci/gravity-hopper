@@ -5,13 +5,14 @@
 [ext_resource type="Script" path="res://scripts/components/neon_label.gd" id="3_neon_label"]
 [ext_resource type="Script" path="res://scripts/ui/neon_button.gd" id="4_neon_button"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" node_paths=PackedStringArray("backdrop")]
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 sectors = ExtResource("2_sectors")
+backdrop = NodePath("Background")
 
 [node name="Background" type="ColorRect" parent="." groups=["full_bleed"]]
 anchor_right = 1.0

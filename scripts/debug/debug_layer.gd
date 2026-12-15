@@ -38,6 +38,9 @@ const TUNING_ARG: String = "--tuning="
 ## kalite düşürmeyi gerçek turda denemek için). Tavan ilk ayar kaydına kadar sürer; otomatik düşürme
 ## de kaydettiği için yalnızca ilk kademe görülür.
 const MAX_FPS_ARG: String = "--max-fps="
+## Başlatma argümanı (`-- --no-intro`): stüdyo giriş ekranı gösterilmez, açılış doğrudan menüye ya
+## da ilk tura gider (kare yakalama ve ölçüm, M6-13). Yalnızca debug sürümünde; okuyan StudioIntro.
+const NO_INTRO_ARG: String = StudioIntro.NO_INTRO_ARG
 ## Run'ın kullandığı ayar kaynağı (önbellekte tek örnek; ayar paneliyle aynı).
 const TUNING_PATH: String = "res://data/tuning/default_tuning.tres"
 ## Kalite argümanının değerleri ve düğme yazıları, GameTypes.Quality sırasıyla.
@@ -62,6 +65,8 @@ var _sector: int = 1
 var _height: int = 0
 ## Turun ilk çizilen karesini günlüğe yazan bağlantı (tek atımlık; aynı Callable ile denetlenir).
 var _first_frame_log: Callable = _log_event.bind("run_first_frame")
+## Menünün ekrana çizilen ilk karesini günlüğe yazan bağlantı (aynı yöntemle).
+var _menu_first_frame_log: Callable = _log_event.bind("menu_first_frame")
 
 @onready var _tuning_panel: Control = %TuningPanel
 @onready var _progress_panel: ProgressPanel = %ProgressPanel
@@ -284,6 +289,11 @@ func _connect_event_log() -> void:
 		_log_event("revive_offered height=%d" % height_m))
 	Events.app_state_changed.connect(func(state: GameTypes.AppState) -> void:
 		_log_event("app_state_changed state=%s" % GameTypes.AppState.keys()[state]))
+	# Stüdyo girişi (M6-13) ve menünün ilk karesi: telefonda açılıştan ilk oynanabilir kareye süre.
+	Events.studio_intro_started.connect(_log_event.bind("studio_intro_started"))
+	Events.studio_intro_finished.connect(func(skipped: bool) -> void:
+		_log_event("studio_intro_finished skipped=%s" % skipped))
+	Events.app_state_changed.connect(_on_app_state_log_first_frame)
 	Events.player_died.connect(func(cause: GameTypes.DeathCause) -> void:
 		_log_event("player_died cause=%s" % GameTypes.DeathCause.keys()[cause]))
 	Events.run_started.connect(func(run_seed: int, start_sector: int) -> void:
@@ -316,6 +326,13 @@ func _connect_event_log() -> void:
 			result.height_m, GameTypes.DeathCause.keys()[result.cause], result.earned,
 			result.sector_bonus, result.boost_bonus, result.new_record,
 		]))
+
+
+## Menü açılınca ekrana çizilen ilk kare günlüğe yazılır (tek atımlık; menüye her dönüşte).
+func _on_app_state_log_first_frame(state: GameTypes.AppState) -> void:
+	if state == GameTypes.AppState.MENU \
+			and not RenderingServer.frame_post_draw.is_connected(_menu_first_frame_log):
+		RenderingServer.frame_post_draw.connect(_menu_first_frame_log, CONNECT_ONE_SHOT)
 
 
 func _on_run_started_log_first_frame(_run_seed: int, _start_sector: int) -> void:

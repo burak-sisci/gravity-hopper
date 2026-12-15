@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CreditsCatalog" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="CreditsCatalog" load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/credits_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://scripts/data/credit_entry.gd" id="2_entry"]
@@ -143,6 +143,20 @@ title = "Exo 2"
 author = "The Exo 2 Project Authors"
 license = "SIL OFL 1.1"
 
+[sub_resource type="Resource" id="Entry_20"]
+script = ExtResource("2_entry")
+credits_row = "Unbounded, Version 1.701 (`Unbounded[wght].ttf`, değişken ağırlık; google/fonts `ofl/unbounded`, blob `e3c064d`, 2026-12-15'te indirildi; wght 800 ve 300 durağan örnekleri, sırasıyla B,E,S ve S,t,u,d,i,o harflerine kırpıldı, fontTools 4.62.0 ile). Copyright 2022 The Unbounded Project Authors"
+title = "Unbounded"
+author = "The Unbounded Project Authors"
+license = "SIL OFL 1.1"
+
+[sub_resource type="Resource" id="Entry_21"]
+script = ExtResource("2_entry")
+credits_row = "BEŞ Studio logosu (vektör yollar, `data/branding/studio_logo.tres`; ekibin açılış animasyonu tasarımından, 2026-12-15)"
+title = "CREDITS_STUDIO_LOGO"
+author = "BEŞ Studio"
+license = "ABOUT_STUDIO_WORK"
+
 [resource]
 script = ExtResource("1_catalog")
-entries = Array[ExtResource("2_entry")]([SubResource("Entry_00"), SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_18"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_13"), SubResource("Entry_14"), SubResource("Entry_15"), SubResource("Entry_16"), SubResource("Entry_19"), SubResource("Entry_17")])
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_00"), SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_18"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_13"), SubResource("Entry_14"), SubResource("Entry_15"), SubResource("Entry_16"), SubResource("Entry_19"), SubResource("Entry_21"), SubResource("Entry_17"), SubResource("Entry_20")])

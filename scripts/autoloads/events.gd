@@ -18,6 +18,11 @@ signal pause_changed(paused: bool)
 ## (ör. yeni tur: RUNNING → RUNNING).
 signal app_state_changed(state: GameTypes.AppState)
 
+## Stüdyo giriş ekranı (M6-13) açıldı / bitti; `skipped`: dokunuşla geçildi. Main yayar, debug
+## günlüğü dinler (telefonda açılıştan ilk oynanabilir kareye süre ölçümü).
+signal studio_intro_started
+signal studio_intro_finished(skipped: bool)
+
 # --- Oyuncu ---
 signal player_died(cause: GameTypes.DeathCause)
 signal player_revived
