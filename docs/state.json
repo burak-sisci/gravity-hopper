@@ -10,8 +10,8 @@
     "task": "M6-06",
     "task_title": "Uygulama ikonu: kullanıcının tasarımı",
     "owner": "shared",
-    "status": "in_progress",
-    "note": "Kullanıcı 2026-12-15'te kendi ikon tasarımını verdi ('Gravity Hopper uygulama ikonu-project' klasörü, SonIcon.dc.html: siyah daire içinde altıgen ve iki çekirdek). Önceki iptal ('ikon değişmesin') bu istekle geçersiz. D-16 (sistem açılış ekranının beyaz zemini) hâlâ açık."
+    "status": "blocked_on_decision",
+    "note": "İkon kullanıcının tasarımıyla hazır (2026-12-15, ADR-118): SVG'ler, PNG'ler, icon.svg, ölçüler katman katman testte. Kapanış D-16'yı (sistem açılış ekranının beyaz zemini) ve telefonda bakmayı bekliyor (standard_queue)."
   },
 
   "session": {
@@ -40,8 +40,8 @@
       "task": "M6-06",
       "owner": "user",
       "added": "2026-11-30",
-      "reason": "Karar D-16 (sistem açılış ekranının beyaz zemini: şimdi Gradle mı, M7-01 mi). Gözden geçir (otonom varsayım): ikon tasarımı Claude'un seçimi (iki camgöbeği duvar, aralarında sıçrayan beyaz çekirdek, üç iz noktası; oyun zemini). Zevk senin.",
-      "resume": "Telefonda ana ekrandaki ikona ve açılışa bak (yeni yapı yüklü). Beğenmezsen ne istediğini söyle: branding/icon/*.svg değişir, tools/icon_build.gd -- build, testler ölçer. D-16'da A ise M6-06 kapanır ve M7-01'in kabulüne beyaz kare eklenir; B ise Gradle kurulur, phone_launch.py 0 beyaz kare verince kapanır."
+      "reason": "Karar D-16 (sistem açılış ekranının beyaz zemini: şimdi Gradle mı, M7-01 mi). İkon 2026-12-15'te kullanıcının tasarımıyla değişti (ADR-118); telefonda henüz denenmedi.",
+      "resume": "Yeni yapıyı telefona yükle (önce kayıt yedeği), ana ekranda ikona ve açılışa bak: daire maskesinde mercan halka, çizgilerin 48 dp'de okunması, temalı ikon. D-16'da A ise M6-06 kapanır ve M7-01'in kabulüne beyaz kare eklenir; B ise Gradle kurulur, phone_launch.py 0 beyaz kare verince kapanır."
     },
     {
       "task": "M6-05",
@@ -410,6 +410,7 @@
 
   "last_session": {
     "date": "2026-12-15",
+    "summary_2026_12_15_icon": "M6-06 ikonu kullanıcının tasarımıyla değişti (ADR-118): SonIcon.dc.html (çizim kalınlığı) branding/icon/*.svg'ye aktarıldı; aktarım farkı OKLab ΔE en çok 0,0085. Testler: zemin yalnızca tek renk; kontrast katman katman (daire ↔ zemin en düşük 3,13; çizgiler ↔ daire %5'lik 3,95, ince kenar pikselleri 2,87); güvenli alana 1 piksel köşegen payı (33,3 / 33,4); tek renkli = çizgiler. Bekçi: 5 saatlik limitte kalan < %20 olunca pencere başına bir kez uyarır (~/.claude/hooks/usage_guard.js, 15 dk aralık). Emülatörde ve telefonda denenmedi.",
     "summary_2026_12_15": "Standart mesai. M6-13 bitti (ADR-117): kullanıcının CSS açılış animasyonu Godot'a taşındı (StudioIntro, CssKeyframes, StudioLogo, Unbounded kesitleri), %93'te (5,58 sn) devir, dokunuşla 0,25 sn'de geçiş, arka plandan dönüşte yok; emülatörde ek bekleme +5,29 / +5,58 sn. Telefon ölçümü kullanıcı isteğiyle sona bırakıldı (standard_queue). Sıradaki: kullanıcının yeni ikon tasarımı (M6-06).",
     "date_previous": "2026-11-30",
     "summary": "Otonom mesai. M6-06 (atlandı, D-16): özgün ikon, ölçüler kalıcı testte (güvenli alan 31,1/33 dp, 48 dp kontrast en düşük 5,48); Godot boot ekranı görselsiz #050A1A; Android sistem açılış ekranı açık temada ≈ 0,8–1 sn beyaz, düzeltme Gradle ister. M6-12 (bitti, ADR-116): mıknatısın uzaktan getirdiği Glimmer cüzdana girer ama duvarı itmez (oyuncunun yolundakini yine iter); gerilim her ekran oranında 20 m'de başlar (TuningConfig.wall_tension_distance; 11 oranda test); sürünme S4 0,6, S5 ve Taşma 0,65 (benzetimle, tools/wall_balance.gd); düzenli oyuncu için bantlar kalıcı testte. Testler bilerek bozuldu: eski kural ve yakınlık 3 test, eski S5 sürünmesi 1 test düşürdü. İki ajanlı gözden geçirme bir hata buldu ve düzeltildi: sıçramada mıknatıs itişleri yutuyordu (57 Glimmer'ın 14'ü); artık sıçrama sürerken mıknatıs çalışmaz (test). Tam kontrol TEMİZ (475 test). Yeni yapı telefona yüklenmedi (telefon bağlı değildi).",

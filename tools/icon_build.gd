@@ -44,6 +44,31 @@ static func background_color(svg: String) -> Color:
 	return Color(found.get_string(1)) if found else Color.MAGENTA
 
 
+## SVG'den yalnızca id'li grubu (<g id="…"> … </g>, iç içe gruplar dahil) içeren yeni SVG.
+## Grup yoksa boş SVG döner (çizimi tamamen saydam).
+static func svg_group(svg: String, id: String) -> String:
+	var head: String = svg.substr(0, svg.find(">", svg.find("<svg")) + 1)
+	var start: int = svg.find("<g id=\"%s\"" % id)
+	if start < 0:
+		return head + "</svg>"
+	var depth: int = 0
+	var i: int = start
+	while i < svg.length():
+		var open_at: int = svg.find("<g", i)
+		var close_at: int = svg.find("</g>", i)
+		if close_at < 0:
+			return head + "</svg>"
+		if open_at >= 0 and open_at < close_at:
+			depth += 1
+			i = open_at + 2
+		else:
+			depth -= 1
+			i = close_at + 4
+			if depth == 0:
+				return head + svg.substr(start, i - start) + "</svg>"
+	return head + "</svg>"
+
+
 ## SVG'nin kök öğesinin içi (kök <svg …> ve </svg> hariç).
 static func svg_inner(svg: String) -> String:
 	var start: int = svg.find(">", svg.find("<svg")) + 1
@@ -129,12 +154,22 @@ func _report(src: String) -> int:
 	var bg_svg: String = read_svg(src, "icon_background.svg")
 	var bg: Color = background_color(bg_svg)
 	var uniform: Variant = IconMetrics.uniform_color(IconMetrics.render_svg(bg_svg, LAYER_PX))
-	var contrast: Dictionary = IconMetrics.contrast_at_launcher_size(fg, bg)
-	var limit: float = IconMetrics.SAFE_DP / 2.0
+	var limit: float = IconMetrics.safe_limit_dp(LAYER_PX)
+	var fg_svg: String = read_svg(src, "icon_foreground.svg")
+	var plate_svg: String = svg_group(fg_svg, "plate")
+	var marks: Image = IconMetrics.render_svg(svg_group(fg_svg, "marks"), LAYER_PX)
+	var plate: Color = background_color(plate_svg)
+	var silhouette: Dictionary = IconMetrics.contrast_at_launcher_size(
+			IconMetrics.render_svg(plate_svg, LAYER_PX), bg)
+	var lines: Dictionary = IconMetrics.contrast_at_launcher_size(marks, plate)
 	print("zemin #%s tek renk: %s" % [bg.to_html(false), uniform != null])
 	print("güvenli alan: ön katman r = %.1f dp, tek renk r = %.1f dp (sınır %.1f)" % [
 			IconMetrics.max_ink_radius_dp(fg), IconMetrics.max_ink_radius_dp(mono), limit])
-	print("48 dp kontrast: %d şekil pikseli, en düşük %.2f, ortanca %.2f (sınır 3)" % [
-			contrast["pixels"], contrast["min"], contrast["median"]])
-	print("tek renk ikon örtüşmesi: %.2f" % IconMetrics.mask_overlap(fg, mono))
+	print("48 dp kontrast, daire #%s ↔ zemin: en düşük %.2f (sınır 3)" % [
+			plate.to_html(false), silhouette["min"]])
+	print("48 dp kontrast, çizgiler ↔ daire: en düşük %.2f, %%5'lik %.2f (sınır 3), ortanca %.2f, "
+			% [lines["min"], lines["p05"], lines["median"]]
+			+ "3'ün altında %d / %d piksel" % [lines["below_3"], lines["pixels"]])
+	print("tek renk ikon örtüşmesi (ön katmanın çizgileriyle): %.2f"
+			% IconMetrics.mask_overlap(marks, mono))
 	return 0

@@ -1,12 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="18 18 72 72">
 <!-- Üretildi: tools/icon_build.gd, kaynak branding/icon/*.svg; elle düzenlenmez. -->
-<rect x="18" y="18" width="72" height="72" rx="14.0" fill="#050a1a"/>
-<!-- Uyarlanabilir ikonun ön katmanı (M6-06): iki duvar arasında sıçrayan Enerji Çekirdeği. -->
-  <!-- Her şey ortadaki 66 birim çaplı güvenli dairenin içinde (tools/icon_metrics.gd). -->
-  <rect x="30" y="33" width="5" height="42" rx="2.5" fill="#00d9ff"/>
-  <rect x="73" y="33" width="5" height="42" rx="2.5" fill="#00d9ff"/>
-  <circle cx="40.5" cy="68" r="1.6" fill="#bff7ff"/>
-  <circle cx="45" cy="63.5" r="2.1" fill="#bff7ff"/>
-  <circle cx="50" cy="58.5" r="2.6" fill="#bff7ff"/>
-  <polygon points="60,37 69.5,50 60,63 50.5,50" fill="#ffffff"/>
+<rect x="18" y="18" width="72" height="72" rx="14.0" fill="#f87b5f"/>
+<!-- Uyarlanabilir ikonun ön katmanı (kullanıcının tasarımı, 2026-12-15): gece dairesi, dış altıgen (kule), -->
+  <!-- açık iç altıgen (duvarlar ve aralar), dik ve yatık iki çekirdek (yerçekimi çevirme). Daire r 33 = güvenli alan. -->
+  <g id="plate">
+    <circle cx="54" cy="54" r="33" fill="#050a1a"/>
+  </g>
+  <g id="marks">
+    <polygon points="54,26.2 78.08,40.1 78.08,67.9 54,81.8 29.92,67.9 29.92,40.1" fill="none" stroke="#b794ff" stroke-width="2.6" stroke-linejoin="round"/>
+    <g stroke="#00d9ff" stroke-width="2.4" stroke-linecap="round">
+      <line x1="58.70" y1="35.01" x2="68.09" y2="40.44"/>
+      <line x1="72.79" y1="48.58" x2="72.79" y2="59.43"/>
+      <line x1="68.09" y1="67.56" x2="58.70" y2="72.99"/>
+      <line x1="49.30" y1="72.99" x2="39.91" y2="67.56"/>
+      <line x1="35.21" y1="59.43" x2="35.21" y2="48.58"/>
+      <line x1="39.91" y1="40.44" x2="49.30" y2="35.01"/>
+    </g>
+    <g fill="none" stroke="#00d9ff" stroke-width="2.4" stroke-linejoin="round">
+      <polygon points="54,39.4 60.4,54 54,68.6 47.6,54"/>
+      <polygon points="54,39.4 60.4,54 54,68.6 47.6,54" transform="rotate(90 54 54)"/>
+    </g>
+  </g>
 </svg>

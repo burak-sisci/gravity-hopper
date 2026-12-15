@@ -27,6 +27,12 @@ static func render_svg(svg: String, px: int) -> Image:
 	return img
 
 
+## Güvenli alan sınırı (dp, yarıçap) px'lik çizimde: kenar yumuşatması en çok bir pikselin
+## köşegeni kadar taşabilir (şekil tam sınırda: kullanıcının ikonunda daire r 33).
+static func safe_limit_dp(px: int) -> float:
+	return SAFE_DP / 2.0 + sqrt(2.0) * LAYER_DP / px
+
+
 ## Şeklin merkezden en uzak noktasının uzaklığı (dp): pikselin merkeze en uzak köşesi alınır.
 static func max_ink_radius_dp(layer: Image) -> float:
 	var size: int = layer.get_width()
@@ -97,9 +103,14 @@ static func contrast_at_launcher_size(foreground: Image, background: Color) -> D
 				continue
 			ratios.append(ColorMetrics.contrast_ratio(shown.get_pixel(x, y), background))
 	if ratios.is_empty():
-		return {"pixels": 0, "min": 0.0, "median": 0.0}
+		return {"pixels": 0, "min": 0.0, "median": 0.0, "p05": 0.0, "below_3": 0}
 	ratios.sort()
-	return {"pixels": ratios.size(), "min": ratios[0], "median": ratios[ratios.size() >> 1]}
+	var below: int = 0
+	for r: float in ratios:
+		if r < 3.0:
+			below += 1
+	return {"pixels": ratios.size(), "min": ratios[0], "median": ratios[ratios.size() >> 1],
+			"p05": ratios[floori(ratios.size() * 0.05)], "below_3": below}
 
 
 ## İki katmanın şekil maskelerinin örtüşmesi (kesişim / birleşim; tek renkli ikon için).

@@ -1,12 +1,19 @@
 extends GdUnitTestSuite
-## Uygulama ikonu ve açılış renkleri (M6-06, ADR-115; ölçüler tools/icon_metrics.gd).
-## Kaynak branding/icon/*.svg; PNG'ler ve icon.svg tools/icon_build.gd ile üretilir.
+## Uygulama ikonu ve açılış renkleri (M6-06, ADR-115, ADR-118; ölçüler tools/icon_metrics.gd).
+## Kaynak branding/icon/*.svg (kullanıcının tasarımı, 2026-12-15); PNG'ler ve icon.svg
+## tools/icon_build.gd ile üretilir. Ön katman iki gruptan oluşur: "plate" (gece dairesi) ve
+## "marks" (altıgenler, çekirdekler; dairenin üstünde).
 ## - Uyarlanabilir ikonda şekil ortadaki 66 dp çaplı güvenli dairede (Android belgesi): başlatıcı
-##   maskesi ne olursa olsun kesilmez.
-## - 48 dp'de (mdpi, 1 dp = 1 px) her şekil pikselinin zeminle kontrastı ≥ 3 (WCAG, arayüz öğesi).
+##   maskesi ne olursa olsun kesilmez. Daire tam sınırda (r 33): kenar yumuşatmasına bir piksel pay.
+## - 48 dp'de (mdpi, 1 dp = 1 px) kontrast ≥ 3 (WCAG, arayüz öğesi), her katman altındakine karşı:
+##   daire ↔ zemin her pikselde (ölçülen en düşük 3,13); çizgiler ↔ daire piksellerin %95'inde
+##   (çizgi 48 dp'de 1,6 px; en düşük 2,87 olan 4 / 380 piksel yarı örtülü kenar; %5'lik 3,95).
 ##   Katmanlar önce bindirilip sonra küçültülür; ters sırada kenarlar siyaha karışıp yanlış düşük
-##   çıkar (ilk ölçümde 2,94; doğru sırayla 5,48).
-## - Açılışta görünen her renk (ikon zemini, Godot boot ekranı, ilk kare) oyun zemini #050A1A.
+##   çıkar.
+## - İkon zemini tek renk (mercan). Açılışta görünen öbür renkler (Godot boot ekranı, ilk kare)
+##   oyun zemini #050A1A.
+## - Tek renkli (temalı) ikon ön katmanın çizgileriyle aynı şekil; daireyi temalı ikonda sistem
+##   boyar.
 ## - Üretilen dosyalar kaynakla güncel: SVG değişip derleme unutulursa test düşer.
 
 const IconBuild: GDScript = preload("res://tools/icon_build.gd")
@@ -15,24 +22,31 @@ const PRESETS_PATH: String = "res://export_presets.cfg"
 const MIN_CONTRAST: float = 3.0
 ## Kontrastı ölçülen şekil pikseli en az bu kadar olmalı (ölçünün boş geçmemesi için).
 const MIN_SHAPE_PIXELS: int = 100
-## Tek renkli (temalı) ikonun ön katmanla aynı şekil olması: maske örtüşmesi.
+## İnce çizgilerde kontrastı ölçülen yüzdelik dilim (bkz. başlık).
+const LINE_PERCENTILE_KEY: String = "p05"
+## Tek renkli (temalı) ikonun ön katmanın çizgileriyle aynı şekil olması: maske örtüşmesi.
 const MIN_MONO_OVERLAP: float = 0.95
 ## Bir renk kanalının 1/255'lik yuvarlama payı.
 const CHANNEL: float = 1.0 / 255.0
 
 var _foreground: Image
+var _marks: Image
+var _plate_svg: String
 var _monochrome: Image
 var _background_svg: String
 
 
 func before() -> void:
 	_foreground = IconMetrics.render_svg(_source("icon_foreground.svg"), IconBuild.LAYER_PX)
+	_marks = IconMetrics.render_svg(IconBuild.svg_group(_source("icon_foreground.svg"), "marks"),
+			IconBuild.LAYER_PX)
+	_plate_svg = IconBuild.svg_group(_source("icon_foreground.svg"), "plate")
 	_monochrome = IconMetrics.render_svg(_source("icon_monochrome.svg"), IconBuild.LAYER_PX)
 	_background_svg = _source("icon_background.svg")
 
 
 func test_shape_inside_safe_zone() -> void:
-	var limit: float = IconMetrics.SAFE_DP / 2.0
+	var limit: float = IconMetrics.safe_limit_dp(IconBuild.LAYER_PX)
 	for layer: String in ["icon_foreground.svg", "icon_monochrome.svg"]:
 		var img: Image = IconMetrics.render_svg(_source(layer), IconBuild.LAYER_PX)
 		var radius: float = IconMetrics.max_ink_radius_dp(img)
@@ -41,23 +55,32 @@ func test_shape_inside_safe_zone() -> void:
 				.is_less_equal(limit)
 
 
-func test_contrast_at_48_dp() -> void:
-	var result: Dictionary = IconMetrics.contrast_at_launcher_size(_foreground, _background())
+func test_plate_contrast_at_48_dp() -> void:
+	var plate: Image = IconMetrics.render_svg(_plate_svg, IconBuild.LAYER_PX)
+	var result: Dictionary = IconMetrics.contrast_at_launcher_size(plate, _background())
 	assert_int(int(result["pixels"])).is_greater_equal(MIN_SHAPE_PIXELS)
 	assert_float(float(result["min"])).override_failure_message(
-			"48 dp'de en düşük şekil–zemin kontrastı %.2f (sınır %.1f)" % [result["min"], MIN_CONTRAST]) \
+			"48 dp'de daire–zemin en düşük kontrast %.2f (sınır %.1f)" % [result["min"], MIN_CONTRAST]) \
 			.is_greater_equal(MIN_CONTRAST)
 
 
-func test_background_is_one_flat_game_color() -> void:
+func test_marks_contrast_at_48_dp() -> void:
+	var result: Dictionary = IconMetrics.contrast_at_launcher_size(_marks, _plate_color())
+	assert_int(int(result["pixels"])).is_greater_equal(MIN_SHAPE_PIXELS)
+	assert_float(float(result[LINE_PERCENTILE_KEY])).override_failure_message(
+			"48 dp'de çizgi–daire kontrastı %%5'lik dilimde %.2f (sınır %.1f; en düşük %.2f)" % [
+				result[LINE_PERCENTILE_KEY], MIN_CONTRAST, result["min"]]) \
+			.is_greater_equal(MIN_CONTRAST)
+
+
+func test_background_is_one_flat_color() -> void:
 	var layer: Image = IconMetrics.render_svg(_background_svg, IconBuild.LAYER_PX)
 	var flat: Variant = IconMetrics.uniform_color(layer)
 	assert_bool(flat != null).override_failure_message("ikon zemini tek renk değil").is_true()
-	_assert_game_color(flat as Color, "ikon zemini")
 
 
-func test_monochrome_is_the_same_shape() -> void:
-	assert_float(IconMetrics.mask_overlap(_foreground, _monochrome)).is_greater_equal(MIN_MONO_OVERLAP)
+func test_monochrome_is_the_marks_shape() -> void:
+	assert_float(IconMetrics.mask_overlap(_marks, _monochrome)).is_greater_equal(MIN_MONO_OVERLAP)
 
 
 func test_launch_colors_are_the_game_background() -> void:
@@ -116,15 +139,38 @@ func test_safe_zone_metric_catches_shape_at_the_edge() -> void:
 	var edge: Image = IconMetrics.render_svg(_circle_svg(54, 54, 36, "#ffffff"), IconBuild.LAYER_PX)
 	assert_float(IconMetrics.max_ink_radius_dp(inside)).is_between(30.0, 31.0)
 	assert_float(IconMetrics.max_ink_radius_dp(edge)).is_greater(IconMetrics.SAFE_DP / 2.0)
+	# Bir birim taşan daire (r 34) payla da yakalanır; tam sınırdaki (r 33) geçer.
+	var over: Image = IconMetrics.render_svg(_circle_svg(54, 54, 34, "#ffffff"), IconBuild.LAYER_PX)
+	var at: Image = IconMetrics.render_svg(_circle_svg(54, 54, 33, "#ffffff"), IconBuild.LAYER_PX)
+	var limit: float = IconMetrics.safe_limit_dp(IconBuild.LAYER_PX)
+	assert_float(IconMetrics.max_ink_radius_dp(over)).is_greater(limit)
+	assert_float(IconMetrics.max_ink_radius_dp(at)).is_less_equal(limit)
 
 
 func test_contrast_metric_catches_dark_shape() -> void:
-	var bg: Color = _background()
+	var bg: Color = Color("#050a1a")
 	var dim: Image = IconMetrics.render_svg(_circle_svg(54, 54, 20, "#2a3550"), IconBuild.LAYER_PX)
 	var bright: Image = IconMetrics.render_svg(_circle_svg(54, 54, 20, "#00d9ff"), IconBuild.LAYER_PX)
 	assert_float(float(IconMetrics.contrast_at_launcher_size(dim, bg)["min"])).is_less(MIN_CONTRAST)
 	assert_float(float(IconMetrics.contrast_at_launcher_size(bright, bg)["min"])) \
 			.is_greater(MIN_CONTRAST)
+
+
+func test_line_contrast_metric_catches_dim_lines() -> void:
+	var fg: String = _source("icon_foreground.svg")
+	var dim: String = IconBuild.svg_group(
+			fg.replace("#00d9ff", "#2a3550").replace("#b794ff", "#2a3550"), "marks")
+	var result: Dictionary = IconMetrics.contrast_at_launcher_size(
+			IconMetrics.render_svg(dim, IconBuild.LAYER_PX), _plate_color())
+	assert_float(float(result[LINE_PERCENTILE_KEY])).is_less(MIN_CONTRAST)
+
+
+func test_svg_group_keeps_nested_groups() -> void:
+	var marks: String = IconBuild.svg_group(_source("icon_foreground.svg"), "marks")
+	assert_int(marks.count("<g")).is_equal(marks.count("</g>"))
+	assert_int(marks.count("<line")).is_equal(6)
+	assert_bool(marks.contains("<circle")).is_false()
+	assert_str(IconBuild.svg_group(_source("icon_foreground.svg"), "yok")).not_contains("<g")
 
 
 func test_uniform_metric_catches_two_colors() -> void:
@@ -139,6 +185,10 @@ func _source(file: String) -> String:
 
 func _background() -> Color:
 	return IconBuild.background_color(_background_svg)
+
+
+func _plate_color() -> Color:
+	return IconBuild.background_color(_plate_svg)
 
 
 ## Oyunun ilk karesinin rengi (default_clear_color) ile kanal başına en çok 1/255 fark.

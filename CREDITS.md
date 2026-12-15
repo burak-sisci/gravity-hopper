@@ -71,4 +71,5 @@ Kenney ses paketlerinden (CC0; atıf zorunlu değil ama veriliyor). Dosyalar de�
 
 | Varlık | Kaynak | Yazar | Lisans | Durum |
 | --- | --- | --- | --- | --- |
+| Uygulama ikonu (`branding/icon/*.svg`; kullanıcının `SonIcon.dc.html` tasarımından koordinatları değiştirilmeden aktarıldı, 2026-12-15) | Stüdyonun kendisi: ikon tasarımı | BEŞ Studio ekibi | Stüdyonun kendi eseri (bütün haklar BEŞ Studio'da) | Uygulama ikonu (Android başlatıcı ikonu, `icon.svg`); oyun içinde gösterilmez |
 | BEŞ Studio logosu, kaynak görsel (`branding/bes_studio_logo.jpeg`, 1254 × 1254 JPEG, 89,6 KB; 2026-11-23'te değiştirilmeden kopyalandı) | Stüdyonun kendisi | BEŞ Studio ekibi (ortak üretim) | Stüdyonun kendi eseri (bütün haklar BEŞ Studio'da) | Yalnızca kaynak; oyuna girmez |
