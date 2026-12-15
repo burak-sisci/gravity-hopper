@@ -72,13 +72,6 @@
       "resume": "Uygun değilse M6-03 yeniden açılır ve kapanışı M6-10 / M6-11'in düzeltmesine bağlanır."
     },
     {
-      "task": "M6-13",
-      "owner": "user",
-      "added": "2026-11-23",
-      "reason": "🤝 görev: stüdyo giriş ekranı (BEŞ Studio). Tasarım birlikte seçilir.",
-      "resume": "Claude 2–3 seçeneği telefon görüntüsüyle sunar. Kaynak branding/bes_studio_logo.jpeg tek sürüm (kayıpsız aslı yok, kullanıcı 2026-11-23); ölçüldü, yeterli (ADR-106). Oyundaki sürüm kenarları üç renge oturtularak üretilir ve kenar sapması ölçülür."
-    },
-    {
       "task": "M6-07",
       "owner": "user",
       "added": "2026-11-22",
