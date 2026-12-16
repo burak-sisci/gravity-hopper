@@ -8,6 +8,9 @@ extends Control
 ## Dünyaya erişmez; düğmeler niyet yayar. Main, durum RESULTS olunca open() çağırır. İçerik ölüm
 ## donması ve patlaması görünsün diye SHOW_DELAY sonra belirir; o ana dek dokunuş almaz.
 ## Yükseltmeler mağazayı Yükseltmeler sekmesiyle açar (Events.shop_requested, M5-04).
+## Günlük meydan okuma (M7-03, GDD §17): günlük turun sonucunda en üstte "GÜNLÜK MEYDAN OKUMA",
+## rekor satırının yerinde günün en iyisi ("BUGÜN EN İYİ X m" ya da "BUGÜN YENİ EN İYİ!") ve altında
+## ardışık gün serisi görünür; normal rekor satırı hiç karışmaz. Tekrar günlük turu yeniler.
 ## İlk açılış (M5-07, GDD §18): ilk turun sonunda (RunResult.first_run) Yükseltmeler düğmesi Glimmer
 ## yeşiliyle parlar ve nabız gibi büyüyüp küçülür: oyuncu harcayacağı yeri bulsun.
 
@@ -28,8 +31,10 @@ var _highlight_tween: Tween
 var _upgrades_accent: Color
 
 @onready var _content: Control = %Content
+@onready var _daily: NeonLabel = %DailyLabel
 @onready var _height: NeonLabel = %HeightLabel
 @onready var _record: NeonLabel = %RecordLabel
+@onready var _streak: NeonLabel = %StreakLabel
 @onready var _earned: NeonLabel = %EarnedLabel
 @onready var _breakdown: NeonLabel = %BreakdownLabel
 @onready var _retry: NeonButton = %RetryButton
@@ -119,6 +124,9 @@ func _refresh() -> void:
 	if not _offering and _result == null:
 		return
 	var offering: bool = _offering
+	var daily: bool = not offering and _result.is_daily()
+	_daily.visible = daily
+	_streak.visible = daily
 	_revive.visible = offering
 	_give_up.visible = offering
 	_retry.visible = not offering
@@ -132,7 +140,14 @@ func _refresh() -> void:
 		_record.tone = GameTypes.NeonTone.PLAYER
 		return
 	_height.text = tr("HUD_HEIGHT") % _result.height_m
-	if _result.new_record:
+	if daily:
+		_daily.text = tr("RESULTS_DAILY")
+		_streak.text = tr("RESULTS_DAILY_STREAK") % _result.daily_streak
+		_record.text = tr("RESULTS_DAILY_NEW_BEST") if _result.daily_new_best \
+				else tr("RESULTS_DAILY_BEST") % _result.daily_best_m
+		_record.tone = GameTypes.NeonTone.RECORD if _result.daily_new_best \
+				else GameTypes.NeonTone.PLAYER
+	elif _result.new_record:
 		_record.text = tr("RESULTS_NEW_RECORD")
 		_record.tone = GameTypes.NeonTone.RECORD
 	else:

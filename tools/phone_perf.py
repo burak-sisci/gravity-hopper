@@ -45,7 +45,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ADB = Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk" / "platform-tools" / "adb.exe"
-PACKAGE = "com.gravityhopper.dev"
+PACKAGE = "com.besstudio.gravityhopper"
 ACTIVITY = PACKAGE + "/com.godot.game.GodotAppLauncher"
 SAVE_FILES = ("savegame_debug.json", "savegame_debug.bak")
 ## Küme: aralarında en çok CLUSTER_GAP_SEC olan, en az CLUSTER_MIN takılmalık dizi.

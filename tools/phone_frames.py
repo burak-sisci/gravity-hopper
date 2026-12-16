@@ -21,7 +21,7 @@ import time
 import zlib
 
 SERIAL = "ecde8b60"
-PACKAGE = "com.gravityhopper.dev"
+PACKAGE = "com.besstudio.gravityhopper"
 SIZE = (270, 600)
 HEADER = struct.Struct("<IIII")
 SHEET_COLS = 6

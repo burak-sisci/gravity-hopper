@@ -29,6 +29,9 @@ extends Control
 ## HUD'daki tek dokunulan öğedir; öteki her Control dokunuşu geçirir.
 ## İlk açılış (M5-07, GDD §18): Main ilk turda show_tap_hint() çağırır; nabız atan el (TapHint)
 ## oyuncunun ilk çevirmesinde ya da yeni turda kaybolur.
+## Günlük meydan okuma (M7-03, GDD §17): Events.daily_run_started gelince rekor satırı "BUGÜN EN İYİ
+## X m" olur (kalıcı rekorun yerine; günün en iyisi) ve altında "GÜNLÜK MEYDAN OKUMA" yazar. Normal
+## tur (run_started) bunları geri alır.
 
 ## Sayılarda görünebilecek rakamlar (önceden çizilir).
 const DIGITS: String = "0123456789"
@@ -57,6 +60,9 @@ var _glimmers: int = 0
 var _height_m: int = 0
 ## Kalıcı rekor (Events.best_height_changed; M4-02).
 var _best_m: int = 0
+## Günlük meydan okuma turu mu ve günün en iyisi (Events.daily_run_started).
+var _daily: bool = false
+var _daily_best_m: int = 0
 ## Afişte gösterilen sektör (0 = afiş yok).
 var _banner_sector: int = 0
 ## Afiş final afişi mi (sektör adı yerine Büyük Depolama Birimi).
@@ -69,6 +75,7 @@ var _combo_tween: Tween
 
 @onready var _height_label: NeonLabel = %HeightLabel
 @onready var _best_label: NeonLabel = %BestLabel
+@onready var _daily_label: NeonLabel = %DailyLabel
 @onready var _sector_banner: NeonLabel = %SectorBanner
 @onready var _glimmer_label: NeonLabel = %GlimmerLabel
 @onready var _vignette: Control = %WallVignette
@@ -80,6 +87,7 @@ var _combo_tween: Tween
 
 func _ready() -> void:
 	Events.run_started.connect(_on_run_started)
+	Events.daily_run_started.connect(_on_daily_run_started)
 	Events.height_changed.connect(_on_height_changed)
 	Events.best_height_changed.connect(_on_best_height_changed)
 	Events.sector_entered.connect(_on_sector_entered)
@@ -118,6 +126,7 @@ func tap_hint_visible() -> bool:
 
 func _on_run_started(_run_seed: int, start_sector: int) -> void:
 	_tap_hint.hide_hint()
+	_daily = false
 	_height_m = 0
 	_glimmers = 0
 	_vignette.modulate.a = 0.0
@@ -130,6 +139,13 @@ func _on_run_started(_run_seed: int, start_sector: int) -> void:
 		_show_banner(start_sector)
 	else:
 		_hide_banner()
+	_refresh()
+
+
+## Günlük tur başladı (run_started'dan hemen sonra): günlük kip ve günün en iyisi.
+func _on_daily_run_started(_date_key: String, best_today_m: int, _streak_days: int) -> void:
+	_daily = true
+	_daily_best_m = best_today_m
 	_refresh()
 
 
@@ -252,7 +268,8 @@ func _hide_banner() -> void:
 ## Her yazıya geçerli dilde gösterebileceği harfleri verir (afişe bütün sektörlerinkini).
 func _warm_glyphs() -> void:
 	_height_label.warm_glyphs = tr("HUD_HEIGHT") % 0 + DIGITS
-	_best_label.warm_glyphs = tr("HUD_BEST") % 0 + DIGITS
+	_best_label.warm_glyphs = tr("HUD_BEST") % 0 + tr("HUD_DAILY_BEST") % 0 + DIGITS
+	_daily_label.warm_glyphs = tr("HUD_DAILY")
 	_glimmer_label.warm_glyphs = tr("HUD_GLIMMERS") % 0 + DIGITS
 	_near_miss_label.warm_glyphs = tr("HUD_NEAR_MISS")
 	_combo_label.warm_glyphs = tr("HUD_COMBO") % 0 + DIGITS
@@ -265,8 +282,11 @@ func _warm_glyphs() -> void:
 
 func _refresh() -> void:
 	_height_label.text = tr("HUD_HEIGHT") % _height_m
-	_best_label.text = tr("HUD_BEST") % _best_m
-	_best_label.visible = _best_m > 0
+	var shown_best: int = _daily_best_m if _daily else _best_m
+	_best_label.text = (tr("HUD_DAILY_BEST") if _daily else tr("HUD_BEST")) % shown_best
+	_best_label.visible = shown_best > 0
+	_daily_label.text = tr("HUD_DAILY")
+	_daily_label.visible = _daily
 	_glimmer_label.text = tr("HUD_GLIMMERS") % _glimmers
 	_near_miss_label.text = tr("HUD_NEAR_MISS")
 	_combo_label.text = tr("HUD_COMBO") % _multiplier

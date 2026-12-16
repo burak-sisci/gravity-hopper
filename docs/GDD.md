@@ -162,7 +162,7 @@ Maliyet formülü: `taban × 2^(seviye-1)`. Fiyatlar ve etkiler oyunda `data/upg
 - **Başarımla açılanlar** (satın alınamaz, statü göstergesi):
   - "Büyük Depolama Birimi'ne ulaş"
   - "Toplam 500 kıl payı"
-  - "7 gün üst üste günlük meydan okuma" (M7-03)
+  - "7 gün üst üste günlük meydan okuma" (M7-03): Günlük Seri izi, beyaz → misket limonu
   - M4-08: Kıl Payı izi (koyu turuncu) 500. kıl payının yapıldığı turun sonunda, Büyük Depo izi (camgöbeği → mor → pembe, en kalın ve en uzun) Büyük Depoya varınca açılır.
 - Oyuncunun kendi rengi (**beyaz çekirdek**) değişmez. Kozmetik olan yalnızca izdir; böylece okunabilirlik bozulmaz.
 
@@ -311,6 +311,7 @@ Tur başında ilk desen parçasına kadar boşluk: 25 m, tam vuruşa yuvarlanır
 - Oynanışı etkileyen yükseltmeler kapalı; herkes S1'den başlar.
 - Sonuç, tek dokunuşla paylaşılabilen bir **skor kartına** dönüşür (yükseklik, tarih, kıl payı sayısı, küçük harita izi).
 - Deneme hakkı **sınırsız**; günün en iyi sonucu sayılır (kullanıcı kararı 2026-11-08, D-04).
+- M7-03: Menüde **Günlük** düğmesi. HUD ve sonuç ekranında "BUGÜN EN İYİ X m" ve "N GÜNLÜK SERİ". Gün UTC'dir; tur başladığı güne sayılır. Glimmer, istatistik ve başarımlar normal tur gibi işler (yükseltmesiz turda kazanç zaten düşüktür; gözden geçir). Günlük tur normal rekoru ve kontrol noktalarını değiştirmez. Seri: günlük turun bitirildiği ardışık UTC günleri; bir gün kaçarsa sıfırlanır.
 
 ## 18. İlk açılış deneyimi (FTUE)
 

@@ -6,6 +6,8 @@ extends Control
 ## (.clauderules §3: autoload servis gibi çağrılabilir). Main, durum MENU olunca open() çağırır.
 ## Yükseltmeler / İzler mağazayı ilgili sekmesiyle açar (Events.shop_requested, M5-04).
 ## Ayarlar, ayarlar ekranını açar (Events.settings_requested, M5-05).
+## Günlük (M7-03, GDD §17): bugünün haritasıyla günlük meydan okuma turunu ister
+## (Events.daily_requested); sektör seçimi günlük turu etkilemez (hep S1).
 
 ## Sektör adları ve renkleri.
 @export var sectors: SectorCatalog
@@ -18,6 +20,7 @@ extends Control
 @onready var _prev: NeonButton = %PrevButton
 @onready var _next: NeonButton = %NextButton
 @onready var _play: NeonButton = %PlayButton
+@onready var _daily: NeonButton = %DailyButton
 @onready var _upgrades: NeonButton = %UpgradesButton
 @onready var _trails: NeonButton = %TrailsButton
 @onready var _settings: NeonButton = %SettingsButton
@@ -27,6 +30,7 @@ func _ready() -> void:
 	_prev.pressed.connect(_step.bind(-1))
 	_next.pressed.connect(_step.bind(1))
 	_play.pressed.connect(Events.play_requested.emit)
+	_daily.pressed.connect(Events.daily_requested.emit)
 	_upgrades.pressed.connect(Events.shop_requested.emit.bind(GameTypes.ShopTab.UPGRADES))
 	_trails.pressed.connect(Events.shop_requested.emit.bind(GameTypes.ShopTab.TRAILS))
 	_settings.pressed.connect(Events.settings_requested.emit)

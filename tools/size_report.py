@@ -16,6 +16,7 @@ indirdiği boyut ≈ APK'nın sıkıştırılmış toplamı − öbür mimariler
 """
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,21 +46,30 @@ def estimate() -> float:
     return ENGINE_MB + data_mb() + DATA_OVERHEAD_MB
 
 
+def transfer_size(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> int:
+    """Kalemin indirmedeki boyutu. Gradle yapısı .so kitaplıklarını sıkıştırmadan saklar (Android
+    onları dosyadan doğrudan yükler); Play indirirken sıkıştırır. Saklanan kalem deflate ile ölçülür."""
+    if info.compress_type == zipfile.ZIP_STORED and info.file_size > 0:
+        return len(zlib.compress(archive.read(info), 6))
+    return info.compress_size
+
+
 def apk_report(apk: Path) -> int:
     archive = zipfile.ZipFile(apk)
     per_arch: dict[str, int] = {}
     total = 0
     groups: dict[str, int] = {}
     for info in archive.infolist():
-        total += info.compress_size
+        size = transfer_size(archive, info)
+        total += size
         parts = info.filename.split("/")
         key = parts[0]
         if info.filename.startswith("lib/"):
-            per_arch[parts[1]] = per_arch.get(parts[1], 0) + info.compress_size
+            per_arch[parts[1]] = per_arch.get(parts[1], 0) + size
             key = parts[1] + "/" + parts[-1]
         elif info.filename.startswith("assets/"):
             key = "assets/" + parts[1]
-        groups[key] = groups.get(key, 0) + info.compress_size
+        groups[key] = groups.get(key, 0) + size
     for key, size in sorted(groups.items(), key=lambda item: -item[1])[:8]:
         print(f"  {size / MB:6.2f} MB  {key}")
     worst = 0.0

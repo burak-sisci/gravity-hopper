@@ -33,3 +33,17 @@ var best_height_m: int = 0
 ## İlk açılış deneyiminin turu muydu (M5-07; Progression yazar). Sonuç ekranı Yükseltmeler
 ## düğmesini parlatır.
 var first_run: bool = false
+## Günlük meydan okuma turuysa turun BAŞLADIĞI UTC günü ("2026-12-15"); normal turda boş
+## (M7-03). Tur gece yarısını aşsa da gün başlangıçtakidir.
+var daily_date: String = ""
+## Günlük turda: günün bu turdan sonraki en iyi yüksekliği (m).
+var daily_best_m: int = 0
+## Günlük turda: bu tur günün en iyisini geçti mi.
+var daily_new_best: bool = false
+## Günlük turda: bu turdan sonraki ardışık gün serisi.
+var daily_streak: int = 0
+
+
+## Günlük meydan okuma turu mu.
+func is_daily() -> bool:
+	return not daily_date.is_empty()

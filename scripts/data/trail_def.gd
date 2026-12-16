@@ -4,8 +4,8 @@ extends Resource
 ##
 ## Yalnızca izi değiştirir; oyuncunun çekirdeği her izde beyazdır. Oynanışı etkilemez, günlük
 ## meydan okumada da geçerlidir. Nasıl açıldığı unlock'ta: satın alınan izin fiyatı cost,
-## kıl payı başarımının hedefi goal. Renkler tehlike kırmızısından ve Glimmer yeşilinden uzak
-## durur (test).
+## kıl payı ve günlük seri başarımlarının hedefi goal. Renkler tehlike kırmızısından ve Glimmer
+## yeşilinden uzak durur (test).
 
 ## Kayıttaki anahtar (kaydın "trails" bölümü) ve kodun kullandığı ad.
 @export var id: StringName
@@ -17,7 +17,7 @@ extends Resource
 @export var unlock: GameTypes.TrailUnlock = GameTypes.TrailUnlock.PURCHASE
 ## Fiyat (Glimmer; yalnızca PURCHASE).
 @export var cost: int = 0
-## Başarım hedefi (NEAR_MISSES: toplam kıl payı).
+## Başarım hedefi (NEAR_MISSES: toplam kıl payı; DAILY_STREAK: üst üste gün).
 @export var goal: int = 0
 ## Baştan kuyruğa renk geçişi, eşit aralıklı; kuyruk saydama söner. Boşsa varsayılan iz:
 ## oyuncunun beyazından sektörün çevre rengine.

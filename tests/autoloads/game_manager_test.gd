@@ -128,6 +128,28 @@ func test_open_offer_closes_on_a_new_run_or_menu() -> void:
 	assert_int(_results.size()).is_equal(4)
 
 
+## Günlük tur (M7-03): begin_run'a verilen tarih tur boyunca tutulur, sonuca yazılır ve tur bitince
+## (ya da duraklatmadan çıkınca) unutulur; normal tur günlük değildir.
+func test_daily_date_travels_with_the_run() -> void:
+	assert_bool(GameManager.is_daily_run()).is_false()
+	GameManager.begin_run(21, 1, RunLoadout.new(), "2026-12-15")
+	assert_bool(GameManager.is_daily_run()).is_true()
+	Events.player_died.emit(GameTypes.DeathCause.HAZARD)
+	assert_str(_results[0].daily_date).is_equal("2026-12-15")
+	assert_bool(_results[0].is_daily()).is_true()
+	assert_bool(GameManager.is_daily_run()).is_false()
+	GameManager.begin_run(22, 1, RunLoadout.new())
+	assert_bool(GameManager.is_daily_run()).is_false()
+	Events.player_died.emit(GameTypes.DeathCause.HAZARD)
+	assert_bool(_results[1].is_daily()).is_false()
+	# Duraklatmadan menüye dönmek günlük turu da bitirir; tarih sonuçta kalır.
+	GameManager.begin_run(23, 1, RunLoadout.new(), "2026-12-16")
+	GameManager.pause()
+	Events.menu_requested.emit()
+	assert_str(_results[2].daily_date).is_equal("2026-12-16")
+	assert_bool(GameManager.is_daily_run()).is_false()
+
+
 func test_without_the_upgrade_death_ends_the_run() -> void:
 	GameManager.begin_run(14, 1, RunLoadout.new())
 	assert_int(GameManager.revives_left()).is_equal(0)

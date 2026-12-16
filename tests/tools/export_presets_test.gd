@@ -38,6 +38,26 @@ func test_no_measurement_launch_arguments() -> void:
 				.override_failure_message(options + ": başlatma argümanı var").is_empty()
 
 
+func test_system_splash_shows_no_icon() -> void:
+	# Kullanıcı kararı (2026-12-16): Android 12+ sistem açılış ekranında ikon görünmez, yalnızca
+	# oyunun zemini; ardından stüdyo girişi (ADR-117). Boş bırakılırsa Godot uygulama ikonunu koyar.
+	for options: String in _android_options():
+		var path: String = str(_presets.get_value(options, "splash_screen/icon", ""))
+		assert_str(path).override_failure_message(options + ": açılış ikonu boş (uygulama ikonu " \
+				+ "görünür)").is_not_empty()
+		var image: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
+		assert_object(image).override_failure_message(path + " açılmadı").is_not_null()
+		if image == null:
+			continue
+		var opaque: int = 0
+		for y: int in image.get_height():
+			for x: int in image.get_width():
+				if image.get_pixel(x, y).a > 0.0:
+					opaque += 1
+		assert_int(opaque).override_failure_message("%s: %d piksel saydam değil" % [path, opaque]) \
+				.is_equal(0)
+
+
 ## Android ön ayarlarının seçenek bölümleri ("preset.N.options").
 func _android_options() -> Array[String]:
 	var found: Array[String] = []

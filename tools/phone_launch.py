@@ -16,7 +16,7 @@ düzensiz akar; süreler yaklaşıktır. Tur geçersiz: kare yok, başlatıcı �
 açılmadı (`TotalTime` yok ya da hiç zemin karesi yok).
 
 Kullanım:
-  python tools/phone_launch.py [--runs 5]   → 0 beyaz kare yok, 1 var, 2 ölçüm geçersiz
+  python tools/phone_launch.py [--runs 5] [--serial emulator-5556]   → 0 beyaz kare yok, 1 var, 2 ölçüm geçersiz
   python tools/phone_launch.py --self-test  → sınıflandırmanın kendi denemesi
 """
 
@@ -29,7 +29,7 @@ import threading
 import time
 
 SERIAL = "ecde8b60"
-PACKAGE = "com.gravityhopper.dev"
+PACKAGE = "com.besstudio.gravityhopper"
 ACTIVITY = PACKAGE + "/com.godot.game.GodotAppLauncher"
 SIZE = (270, 600)
 HEADER = struct.Struct("<IIII")
@@ -38,7 +38,7 @@ STEP = 3
 # Neredeyse beyaz: en küçük kanal ≥ 217 (0,85). Beyaz kare: bu piksellerin payı ≥ 0,5.
 WHITE_MIN = 217
 WHITE_FRAME = 0.5
-# Oyun zemini #050A1A (default_clear_color, boot_splash/bg_color, ikon zemini) ve menü zemini
+# Oyun zemini #050A1A (default_clear_color, boot_splash/bg_color, splash_screen/background_color) ve menü zemini
 # #03050D: kanal başına ≤ 16 uzaklık. Zemin karesi: payı ≥ 0,6.
 NAVY = (5, 10, 26)
 NAVY_TOL = 16
@@ -205,10 +205,13 @@ def self_test() -> int:
 
 
 def main() -> int:
+    global SERIAL
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--serial", default=SERIAL, help="adb seri no (varsayılan: Redmi)")
     args = parser.parse_args()
+    SERIAL = args.serial
     if args.self_test:
         return self_test()
     # Sunucu borudan bağımsız başlasın (deploy.ps1'deki adb sunucusu tuzağı).

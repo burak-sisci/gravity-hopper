@@ -15,6 +15,11 @@ extends Node
 ## PAUSED'a alır; PAUSED'a girince oyun ağacı duraklar (fizik, Run, müzik), çıkınca sürer
 ## (Events.pause_changed). resume_requested → RUNNING. Duraklatmadan menüye dönmek turu ölüm gibi
 ## bitirir (neden QUIT): toplanan Glimmer ve rekor kaydedilir, sonuç ekranı açılmaz.
+##
+## Günlük meydan okuma (M7-03, GDD §17): begin_run'a verilen daily_date turun günlük olduğunu ve
+## BAŞLADIĞI UTC günü bildirir; tur gece yarısını aşsa da sonuç o günün kaydına gider. Tohumu ve
+## yüksiz yükü (DailyChallenge, Progression.daily_loadout) Main verir; burada yalnızca tutulur ve
+## Events.daily_run_started ile duyurulur.
 
 ## Durum makinesi (M5-01, architecture.md §5.1): her durumdan gidilebilecek durumlar. Burada
 ## olmayan geçiş reddedilir (debug günlüğüne "STATE rejected" yazılır). Yeni tur her durumdan
@@ -41,6 +46,8 @@ var _height_m: int = 0
 var _sector_reached: int = 1
 var _glimmers: int = 0
 var _near_misses: int = 0
+## Süren turun günlük tarihi ("2026-12-15"); normal turda boş (M7-03).
+var _daily_date: String = ""
 ## Turun Glimmer Çarpanı (yükten, M4-04).
 var _glimmer_boost: float = 0.0
 ## Turda kalan diriliş hakkı ve bekleyen diriliş (M4-07).
@@ -100,9 +107,10 @@ func reset() -> void:
 	state = GameTypes.AppState.BOOT
 	_set_paused(false)
 	_revive_pending = false
+	_daily_date = ""
 
 
-## Yeni turun tohumu. Günlük meydan okumada (M7-03) tohum tarihten gelir.
+## Yeni normal turun tohumu. Günlük meydan okumanın tohumu tarihten gelir (DailyChallenge.seed_for).
 func new_run_seed() -> int:
 	return RunRng.make_seed()
 
@@ -110,7 +118,9 @@ func new_run_seed() -> int:
 ## Main, yeni turu dünyaya ekledikten sonra çağırır; tur başlamış sayılır ve duyurulur.
 ## Kalıcı değerler (cüzdan, rekor) de yeniden duyurulur: arayüz ilk değerlerini böyle alır.
 ## Yük (M4-04) turun yükseltmeleridir; Glimmer Çarpanı tur sonu kazancına uygulanır.
-func begin_run(run_seed: int, start_sector: int, loadout: RunLoadout = null) -> void:
+## daily_date doluysa tur günlük meydan okumadır (M7-03): sonuç o günün kaydına gider.
+func begin_run(run_seed: int, start_sector: int, loadout: RunLoadout = null,
+		daily_date: String = "") -> void:
 	_close_offer()
 	_run_seed = run_seed
 	_glimmer_boost = loadout.glimmer_boost if loadout != null else 0.0
@@ -120,9 +130,13 @@ func begin_run(run_seed: int, start_sector: int, loadout: RunLoadout = null) -> 
 	_sector_reached = start_sector
 	_glimmers = 0
 	_near_misses = 0
+	_daily_date = daily_date
 	change_state(GameTypes.AppState.RUNNING)
 	Progression.announce()
 	Events.run_started.emit(run_seed, start_sector)
+	if is_daily_run():
+		Events.daily_run_started.emit(daily_date, Progression.daily.best_for(daily_date),
+				Progression.daily.streak())
 
 
 ## Teklif edilen dirilişi yapar (sonuç ekranındaki Dirilt): durum RUNNING olur,
@@ -145,6 +159,11 @@ func pause() -> void:
 func resume() -> void:
 	if state == GameTypes.AppState.PAUSED:
 		change_state(GameTypes.AppState.RUNNING)
+
+
+## Süren tur günlük meydan okuma mı (Progression: günlük tur sektör ilerlemesini değiştirmez).
+func is_daily_run() -> bool:
+	return not _daily_date.is_empty()
 
 
 ## Diriliş teklifi açık mı (testler ve sonuç ekranı).
@@ -199,6 +218,8 @@ func _end_run() -> void:
 	result.glimmers = _glimmers
 	result.near_misses = _near_misses
 	result.glimmer_boost = _glimmer_boost
+	result.daily_date = _daily_date
+	_daily_date = ""
 	# Kazanç ve rekor sonuca yazılır, kayıt run_ended'den önce diske iner (§7.3).
 	Progression.finish_run(result)
 	Events.run_ended.emit(result)

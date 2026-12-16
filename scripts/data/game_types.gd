@@ -69,10 +69,11 @@ enum ShopTab {
 	TRAILS, ## Kozmetik izler
 }
 
-## Kozmetik izin nasıl açıldığı (M4-08, GDD §11). Yedi günlük seri başarımı M7-03'te eklenir.
+## Kozmetik izin nasıl açıldığı (M4-08, GDD §11). Yedi günlük seri başarımı M7-03'te eklendi.
 enum TrailUnlock {
 	FREE, ## Baştan açık (varsayılan iz)
 	PURCHASE, ## Glimmer ile satın alınır (TrailDef.cost)
 	GREAT_STORAGE, ## Başarım: Büyük Depolama Birimi'ne ulaş (M4-13)
 	NEAR_MISSES, ## Başarım: toplam kıl payı sayısı TrailDef.goal'a ulaşır
+	DAILY_STREAK, ## Başarım: günlük meydan okumada TrailDef.goal gün üst üste (M7-03)
 }

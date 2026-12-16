@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## Ana menü (M5-02, roadmap "UI kabulü"): beş en-boy oranında ve iki dilde görünür öğeler
 ## çakışmaz ve ekrandadır, düğmeler dokunulabilir, metinler gerçek fontla sığar ve okunur.
-## Davranış: yalnızca açık sektör seçilir, Başla niyet yayar.
+## Davranış: yalnızca açık sektör seçilir, Başla niyet yayar. Günlük (M7-03) düğmesi günlük meydan
+## okuma niyeti yayar (Başla'yı yaymaz); yerleşim testleri onu da kapsar.
 ## Ölçüler ve eşikler ortak: ui_acceptance.gd.
 
 const UI: GDScript = preload("res://tests/ui/ui_acceptance.gd")
@@ -12,16 +13,20 @@ const MAX_TITLE_LINES: int = 2
 const MAX_SECTOR_LINES: int = 2
 
 var _played: int = 0
+var _dailies: int = 0
 
 
 func before_test() -> void:
 	_played = 0
+	_dailies = 0
 	Progression.reset()
 	Events.play_requested.connect(_on_play_requested)
+	Events.daily_requested.connect(_on_daily_requested)
 
 
 func after_test() -> void:
 	Events.play_requested.disconnect(_on_play_requested)
+	Events.daily_requested.disconnect(_on_daily_requested)
 	Progression.reset()
 	Settings.apply_language()
 
@@ -35,7 +40,7 @@ func test_layout_holds_on_every_aspect_and_language() -> void:
 				TranslationServer.set_locale(locale)
 				var menu: MainMenu = await _open(aspect, profile)
 				var items: Array[Control] = UI.leaves(menu)
-				assert_int(items.size()).is_equal(9)
+				assert_int(items.size()).is_equal(10)
 				var problems: Array[String] = UI.profile_problems(items, menu, profile)
 				assert_array(problems).override_failure_message("profil %d %s %.3f: %s" % [
 					profile, locale, aspect, problems]).is_empty()
@@ -111,6 +116,30 @@ func test_checkpoint_choice_and_play() -> void:
 	menu.get_parent().queue_free()
 
 
+## Günlük düğmesi yalnızca günlük niyetini yayar; Başla yalnızca normal niyeti. Düğme Başla ile
+## Yükseltmeler arasında, aynı genişlikte ve aynı sütunda.
+func test_daily_button_requests_the_daily_challenge() -> void:
+	var menu: MainMenu = await _open(UI.ASPECTS[0])
+	var daily: Button = menu.get_node("%DailyButton") as Button
+	var play: Button = menu.get_node("%PlayButton") as Button
+	var upgrades: Button = menu.get_node("%UpgradesButton") as Button
+	assert_bool(daily.is_visible_in_tree() and not daily.disabled).is_true()
+	assert_str(daily.text).is_equal("MENU_DAILY")
+	daily.pressed.emit()
+	assert_int(_dailies).is_equal(1)
+	assert_int(_played).is_equal(0)
+	play.pressed.emit()
+	assert_int(_played).is_equal(1)
+	assert_int(_dailies).is_equal(1)
+	assert_bool(play.get_global_rect().end.y <= daily.get_global_rect().position.y).is_true()
+	assert_bool(daily.get_global_rect().end.y <= upgrades.get_global_rect().position.y).is_true()
+	assert_float(daily.size.x).is_equal(play.size.x)
+	# Başlığa ve cüzdana çarpmaz (düğme sayısı artınca sütun uzadı).
+	assert_bool(daily.get_global_rect().intersects(
+			(menu.get_node("%Wallet") as Control).get_global_rect())).is_false()
+	menu.get_parent().queue_free()
+
+
 ## Oranı verilen ekranda (stretch "expand", taban 1080 × 1920) ve kötü telefon profilinde menüyü
 ## kurar.
 func _open(aspect: float, profile: int = 0) -> MainMenu:
@@ -135,3 +164,7 @@ func _assert_wrapped(label: Label, max_lines: int, locale: String) -> void:
 
 func _on_play_requested() -> void:
 	_played += 1
+
+
+func _on_daily_requested() -> void:
+	_dailies += 1

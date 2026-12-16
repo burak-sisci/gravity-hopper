@@ -29,7 +29,7 @@ import sys
 import time
 
 SERIAL = "ecde8b60"
-PACKAGE = "com.gravityhopper.dev"
+PACKAGE = "com.besstudio.gravityhopper"
 ACTIVITY = PACKAGE + "/com.godot.game.GodotAppLauncher"
 # Kapatmadan sonra başlatıcının durulma süresi (sn).
 SETTLE = 2.0

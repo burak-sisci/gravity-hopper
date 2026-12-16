@@ -5,6 +5,10 @@ extends Node
 ## tura gider. Başarım izleri tur sonunda (toplam kıl payı) ve Büyük Depoya varınca açılır.
 ## Kontrol noktaları (M4-09): varılan her sektörün başı tur sırasında açılır (sector_entered);
 ## yeni tur seçilen açık sektörden başlar (start_sector, kayıtta).
+## Günlük meydan okuma (M7-03, GDD §17): her UTC gün için en iyi yükseklik ve ardışık gün serisi
+## kayıttaki "daily" bölümünde. Günlük tur normal rekoru, kontrol noktalarını ve sektör ilerlemesini
+## değiştirmez; Glimmer kazancı, istatistikler ve başarımlar normal tur gibi işler. Yedi gün üst
+## üste günlük tur başarım izini açar.
 ##
 ## Veriyi SaveManager ile saklar (architecture.md §11). Açılışta kaydı yükler; ilk açılışta
 ## (ya da yalnızca yedek sağlamsa) hemen yazar. Tur sonunda GameManager finish_run'ı çağırır:
@@ -26,6 +30,8 @@ var start_sector: int = 1
 ## İlk açılış deneyimi bitti mi (M5-07, GDD §18): ilk tur bitince açılır ve kaydedilir. Kayıtta
 ## bayrak yoksa ama tur oynanmışsa (eski kayıt) bitmiş sayılır.
 var ftue_done: bool = false
+## Günlük meydan okumanın kalıcı durumu (M7-03): günün en iyisi ve ardışık gün serisi.
+var daily: DailyProgress
 
 var _data: Dictionary[String, Variant] = {}
 ## Kaydedilmemiş değişiklik var.
@@ -36,7 +42,7 @@ func _ready() -> void:
 	reload()
 	if SaveManager.last_source != SaveManager.Source.MAIN:
 		save()
-	Events.sector_entered.connect(_reach_sector)
+	Events.sector_entered.connect(_on_sector_entered)
 	Events.great_storage_reached.connect(mark_great_storage_reached)
 
 
@@ -55,6 +61,7 @@ func reload() -> void:
 	best_height_m = int(_data["best_height_m"])
 	highest_sector = maxi(int(_data["highest_sector"]), 1)
 	start_sector = clampi(int(_data["start_sector"]), 1, highest_sector)
+	daily = DailyProgress.new(_data["daily"])
 	ftue_done = bool(_data["ftue_done"]) or int((_data["stats"] as Dictionary)["runs"]) > 0
 	_dirty = false
 	_log("loaded glimmers=%d best=%d sector=%d start=%d ftue_done=%s" % [
@@ -91,7 +98,8 @@ func finish_run(result: RunResult) -> void:
 	var base: int = result.glimmers + result.sector_bonus
 	result.boost_bonus = Earnings.boost_bonus(base, result.glimmer_boost)
 	result.earned = result.glimmers + result.sector_bonus + result.boost_bonus
-	result.new_record = result.height_m > best_height_m
+	var is_daily: bool = result.is_daily()
+	result.new_record = not is_daily and result.height_m > best_height_m
 	result.first_run = not ftue_done
 	ftue_done = true
 	var stats: Dictionary = _data["stats"]
@@ -99,7 +107,13 @@ func finish_run(result: RunResult) -> void:
 	stats["total_height_m"] = int(stats["total_height_m"]) + result.height_m
 	stats["near_misses"] = int(stats["near_misses"]) + result.near_misses
 	stats["glimmers_earned"] = int(stats["glimmers_earned"]) + result.earned
-	_reach_sector(result.sector_reached)
+	if is_daily:
+		daily.record(result)
+		_dirty = true
+		Events.daily_result_recorded.emit(result.daily_date, result.height_m,
+				result.daily_new_best, result.daily_streak)
+	else:
+		_reach_sector(result.sector_reached)
 	if result.new_record:
 		best_height_m = result.height_m
 		Events.best_height_changed.emit(best_height_m)
@@ -148,10 +162,12 @@ func buy_upgrade(id: StringName) -> bool:
 
 ## Turun yükseltme yükü (ADR-066): oynanışı etkileyen yükseltmelerin şu anki etkileri. Main her
 ## tur başında alır; tur boyunca değişmez (tur sırasında alınan seviye sonraki turda geçerli).
-func loadout() -> RunLoadout:
+## Günlük meydan okumada (without_upgrades, GDD §10, §17) oynanışı etkileyen hiçbir yükseltme
+## yoktur: yük boş gelir, yalnızca kuşanılan kozmetik iz kalır; seviyeler ne olursa olsun.
+func loadout(without_upgrades: bool = false) -> RunLoadout:
 	var levels: Dictionary[StringName, int] = {}
 	for id: StringName in UPGRADES.ids():
-		levels[id] = upgrade_level(id)
+		levels[id] = 0 if without_upgrades else upgrade_level(id)
 	var result: RunLoadout = RunLoadout.from_levels(UPGRADES, levels)
 	result.trail = TRAILS.get_def(equipped_trail())
 	_log("loadout magnet=%.1f boost=%.1f shield=%s regen=%d head_start=%d revives=%d trail=%s" % [
@@ -266,6 +282,12 @@ func save() -> bool:
 	return ok
 
 
+## Tur sırasında sektöre girildi. Günlük turda (S1'den başlar) kontrol noktası açılmaz.
+func _on_sector_entered(index: int) -> void:
+	if not GameManager.is_daily_run():
+		_reach_sector(index)
+
+
 ## Sektöre varıldı (tur sırasında sector_entered, tur sonunda sonuç): ilk kez varılmışsa başı
 ## kontrol noktası olarak açılır ve duyurulur. Kayıt sonraki kayıt anında (tur sonu, arka plan).
 func _reach_sector(index: int) -> void:
@@ -280,6 +302,7 @@ func _reach_sector(index: int) -> void:
 ## Başarım izlerinden koşulu sağlananları açar ve duyurur (GDD §11). Kayıt çağıranın işi.
 func _unlock_trails() -> void:
 	var near_misses: int = int((_data["stats"] as Dictionary)["near_misses"])
+	var streak: int = daily.recorded_streak()
 	for def: TrailDef in TRAILS.trails:
 		if owns_trail(def.id):
 			continue
@@ -289,6 +312,8 @@ func _unlock_trails() -> void:
 				reached = near_misses >= def.goal
 			GameTypes.TrailUnlock.GREAT_STORAGE:
 				reached = bool(_data["great_storage_reached"])
+			GameTypes.TrailUnlock.DAILY_STREAK:
+				reached = streak >= def.goal
 		if reached:
 			_own_trail(def.id)
 			Events.trail_unlocked.emit(def.id)

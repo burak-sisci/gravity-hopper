@@ -9,7 +9,8 @@
 [ext_resource type="Resource" path="res://data/trails/trail_comet.tres" id="7_comet"]
 [ext_resource type="Resource" path="res://data/trails/trail_close_call.tres" id="8_close_call"]
 [ext_resource type="Resource" path="res://data/trails/trail_great_storage.tres" id="9_great_storage"]
+[ext_resource type="Resource" path="res://data/trails/trail_daily_streak.tres" id="10_daily_streak"]
 
 [resource]
 script = ExtResource("1_catalog")
-trails = Array[TrailDef]([ExtResource("2_default"), ExtResource("3_frost"), ExtResource("4_amethyst"), ExtResource("5_gold"), ExtResource("6_plasma"), ExtResource("7_comet"), ExtResource("8_close_call"), ExtResource("9_great_storage")])
+trails = Array[TrailDef]([ExtResource("2_default"), ExtResource("3_frost"), ExtResource("4_amethyst"), ExtResource("5_gold"), ExtResource("6_plasma"), ExtResource("7_comet"), ExtResource("8_close_call"), ExtResource("9_great_storage"), ExtResource("10_daily_streak")])

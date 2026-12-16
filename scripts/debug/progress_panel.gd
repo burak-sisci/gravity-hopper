@@ -189,6 +189,8 @@ func _locked_text(def: TrailDef) -> String:
 			return "başarım: %d kıl payı" % def.goal
 		GameTypes.TrailUnlock.GREAT_STORAGE:
 			return "başarım: Büyük Depo"
+		GameTypes.TrailUnlock.DAILY_STREAK:
+			return "başarım: %d gün günlük seri" % def.goal
 	return "%d Glimmer" % def.cost
 
 

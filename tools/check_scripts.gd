@@ -5,7 +5,7 @@ extends SceneTree
 ## çekildiği için uyarılar da burada hata olarak görünür.
 ## Not: --check-only autoload adlarını tanımadığından bu yol kullanılır.
 
-const SKIP_DIRS: Array[String] = ["res://.godot", "res://addons"]
+const SKIP_DIRS: Array[String] = ["res://.godot", "res://addons", "res://android"]
 
 var _failures: int = 0
 var _checked: int = 0

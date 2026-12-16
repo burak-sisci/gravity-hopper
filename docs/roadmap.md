@@ -333,26 +333,27 @@
   *Kabul:* Varsayılan kalite ya da otomatik düşürme kuralı ölçüme dayanır ve testte; oyuncunun seçtiği ayar hiç ezilmez.
 - [x] **M6-05** 🤖 Pil ve ısınma kontrolü. *Üst katmansız (D-15: A, ADR-114): kümesiz evrelerde 9,11 → 9,45 ms (+%3,6), iki ölçüt de tutuyor. İlk ölçümde (ADR-113) oyunun üstünde odak aracının iki göstergesi vardı: 10,20 → 10,41 ms; göstergelerin payı ≈ 1 ms. Pil tüketimi kablosuz ölçüm istiyor, kullanıcıya bırakıldı.*
   *Kabul:* 30 dk turda sıcaklık ve kare süresi dakikada bir; son 5 dk'nın ortalaması ilk 5 dk'dan en çok %10 kötü ve ≤ 10 ms. Telefon ayarı değiştirilmez; pil tüketimi kablosuz ölçüm istiyorsa kullanıcıya bırakılır.
-- [ ] **M6-06** 🤖 Uygulama ikonu ve açılış ekranı
+- [x] **M6-06** 🤖 Uygulama ikonu ve açılış ekranı
   *Kabul:* Özgün; uyarlanabilir ikonda ana şekil 66/108 güvenli alanda; 48 dp'de şekil–zemin kontrastı ≥ 3; açılışta beyaz kare yok (ölçülür). Zevk kullanıcıya bırakılır. Motor yüklenirken görünen boot ekranı (`application/boot_splash`) burada düz zeminle kurulur; stüdyo logosu oraya konacaksa M6-13 değiştirir ve beyaz kare ölçüsünü yeniden çalıştırır.
   *Durum (2026-11-30, ADR-115):* İkon ve düz boot ekranı tamam, ölçüler testte (güvenli alan 31,1 / 33 dp, 48 dp kontrast ≥ 5,48). Sistem açılış ekranı açık temada beyaz (`tools/phone_launch.py`, Redmi); düzeltme Gradle ister: karar D-16.
   *Durum (2026-12-15, ADR-118):* İkon kullanıcının tasarımıyla değişti (mercan zemin, gece dairesi, altıgenler, iki çekirdek); ölçüler katman katman testte (güvenli alan 33,3 / 33,4 dp, 48 dp'de daire ↔ zemin ≥ 3,13, çizgiler ↔ daire %5'lik dilimde 3,95). Kapanış hâlâ D-16'yı bekliyor.
+  *Durum (2026-12-16, ADR-119):* Tamam. D-16 = B: Gradle açıldı (M7-01). Dışa aktarmada tema yeniden yazılıyor, açılış zemini `#ff050a1a` (eski APK'da `@mipmap/icon_background`). Emülatör (Android 16, açık tema, `phone_launch.py --serial`): yeni yapı 0/5 turda beyaz; eski yapı aynı koşulda 16 beyaz kare (≈ 2,3 sn, payı 0,93). Redmi'de bakış `standard_queue`'da.
 - [x] **M6-13** 🤝 Stüdyo giriş ekranı (BEŞ Studio; kullanıcı isteği 2026-11-23, ADR-105, ADR-117). Plan JPEG'den 2–3 tasarımdı; kullanıcı 2026-12-15'te ekibin açılış animasyonunu verdi, logo tasarımın vektör yollarından çizilir. Ölçüm emülatörde; Redmi ölçümü ve his `standard_queue`'da.
   *Kabul:* İki parça. **Boot ekranı** (motor yüklenirken, dokunuş almaz): logo kullanılırsa beyaz kare yok, zemin oyun sahnesine renk sıçraması olmadan geçer (ölçülür). **Oyun içi giriş sahnesi:** ekranda kalma süresi veride (`TuningConfig`) ve testte sınırlı; tek dokunuş sahneyi geçer (test); arka plandan dönüşte gösterilmez (test); logo 11 oranda güvenli alanda, tam görünür (UI kabulü). **Bekleme:** dokunuş gönderilmeden, uygulamanın açılmasından ilk oynanabilir kareye (menünün ya da ilk açılışta turun ilk çizilen karesi, günlükten) süre Redmi'de, değişiklikten önce aynı yolla ölçülen tabana göre 5 açılışın ortancasında en çok giriş süresi + 0,5 sn fazla (kullanıcı kararı 2026-12-15: tasarım tam uzunluğuyla, 0,93 × 6 = 5,58 sn; önceki ölçüt 1 sn idi, ADR-117); logo–zemin kontrastı ≥ 3; geçişlerde beyaz kare yok (ölçülür); indirme boyutu < 40 MB kalır (bugün 0,61 MB pay); oyuna giren logo CREDITS ve Hakkında kataloğuna işlenir. Hareketin ve sürenin hissi sana bırakılır.
 - [x] **M6-12** 🤖 Çöküş duvarı dengesi (D-13; kullanıcı kararı 2026-11-23, ADR-104)
   *Kabul:* Mıknatısın çektiği Glimmer duvarı itmez, cüzdana yine girer (test); gerilim başlangıcı 11 oranda aynı mesafede (test); gerilim başlangıç mesafesi tek bir `TuningConfig` değeri (başlangıç önerisi bugünkü 20:9 değeri, 20 m); S4–S6 sürünmesi benzetimle kalibre edilir. Görevin başında Claude, sektör başına sayısal hedef bantları önerir (düzenli oyuncu mıknatıssız: duvarın göründüğü süre ve en çok yakalanma oranı; tam mıknatısla: duvarın en az göründüğü süre) ve onayına sunar (gözden geçir notu); kalıcı test bu bantların dışında düşer. Eski ve yeni değerler (ADR-104 tabanı) yan yana yazılır; parça doğrulaması ve ekonomi hedef testi geçer.
   *Durum (2026-11-30, ADR-116):* Tamam. Sürünme S4 0,675 → 0,6, S5 ve Taşma 0,8 → 0,65; gerilim 20 m'de (`wall_tension_distance`). Bantlar ve "yoldaki Glimmer" yorumu gözden geçir notuyla kuyrukta.
-- [ ] **M6-07** 👤 🔔 **Google Play Console hesabını aç** (25 $; kimlik doğrulaması günler sürebilir)
-- [ ] **M6-08** 👤 Tanıdıkların telefonlarında test (APK / web linki)
-- [ ] **M6-09** 🤝 Planlama Gözden Geçirmesi → 🚪
+- [x] **M6-07** 👤 🔔 **Google Play Console hesabını aç** (25 $; kimlik doğrulaması günler sürebilir)
+- [x] **M6-08** 👤 Tanıdıkların telefonlarında test (APK / web linki)
+- [x] **M6-09** 🤝 Planlama Gözden Geçirmesi → 🚪 (kullanıcı onayı 2026-12-16)
 
 ## M7 — Sosyal katman ve gelir
 
 **Hedef:** Oyuncuların yarışması ve oyunun gelir getirmesi.
 
-- [ ] **M7-01** 🤖 Gradle derlemesi + Android derleme şablonu
+- [x] **M7-01** 🤖 Gradle derlemesi + Android derleme şablonu (ADR-119: `android/` depoda değil, `deploy.ps1` yoksa kurar; yayın APK'sı cihaz başına 39,24 MB)
 - [ ] **M7-02** 🤖 Play Games Services: giriş, liderlik tablosu, başarımlar (S-05)
-- [ ] **M7-03** 🤖 Günlük meydan okuma (D-04: sınırsız deneme, en iyi sonuç sayılır)
+- [x] **M7-03** 🤖 Günlük meydan okuma (D-04: sınırsız deneme, en iyi sonuç sayılır; ADR-123)
 - [ ] **M7-04** 🤖 Paylaşım kartı (görüntü üretimi + Android paylaşım)
 - [ ] **M7-05** 🤖 AdMob ödüllü reklamlar: diriliş, 2× Glimmer, reklam serisi (D-03: zorunlu reklam yok; seri formülü GDD §21, ADR-084). Benzetime reklam izleyen oyuncu eklenir; tempo testi onu da ölçer
 - [ ] **M7-06** 🤖 KVKK / GDPR onay akışı (UMP)
@@ -364,7 +365,7 @@
 
 **Hedef:** Play Store'da.
 
-- [ ] **M8-01** 🤝 Paket adına geçiş (`com.besstudio.gravityhopper`, D-06 kararı, ADR-106) + yayın anahtarı + yedekleme + Play App Signing
+- [ ] **M8-01** 🤝 ~~Paket adına geçiş~~ (2026-12-16'da M7'de yapıldı, ADR-121) + yayın anahtarı + yedekleme + Play App Signing
 - [ ] **M8-02** 🤖 AAB derlemesi, hedef API şartının kontrolü, yayın ön ayarında debug dosyalarının dışlanması (`addons/debug_menu/*`, `scenes/debug/*`, `scripts/debug/*`)
 - [ ] **M8-03** 🤝 Mağaza sayfası: ikon, ekran görüntüleri, dikey tanıtım videosu, TR/EN açıklamalar
 - [ ] **M8-04** 🤝 İsim ve marka son kontrolü

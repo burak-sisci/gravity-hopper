@@ -12,6 +12,14 @@ extends Node
 # --- Tur yaşam döngüsü ---
 signal run_started(run_seed: int, start_sector: int)
 signal run_ended(result: RunResult)
+## Günlük meydan okuma turu başladı (M7-03, GameManager yayar; run_started'dan hemen sonra).
+## date_key: turun başladığı UTC günü ("2026-12-15"); best_today_m: günün şimdiye dek en iyisi;
+## streak_days: şu anki ardışık gün serisi. Arayüz günlük kipini buradan öğrenir; Play Games
+## liderliği (M7-02) ve paylaşım kartı (M7-04) da bunu dinleyecek.
+signal daily_run_started(date_key: String, best_today_m: int, streak_days: int)
+## Günlük tur bitti ve sonucu günün kaydına işlendi (M7-03, Progression yayar; run_ended'den
+## önce). is_today_best: bu tur günün en iyisini geçti. streak_days: turdan sonraki seri.
+signal daily_result_recorded(date_key: String, height_m: int, is_today_best: bool, streak_days: int)
 ## Oyun ağacı duraklatıldı ya da sürdü (M5-06; durum PAUSED'a girince / çıkınca).
 signal pause_changed(paused: bool)
 ## Uygulama durumu değişti (M5-01). Aynı duruma geçiş de duyurulur
@@ -50,6 +58,8 @@ signal beat(index: int)
 signal start_requested(sector: int)
 ## Seçili kontrol noktasından tur başlat (ana menüdeki Başla, M5-01 / M5-02).
 signal play_requested
+## Bugünün günlük meydan okumasını başlat (ana menüdeki Günlük, M7-03).
+signal daily_requested
 signal retry_requested
 signal revive_requested
 ## Diriliş teklifi geri çevrildi: tur biter (M5-03).

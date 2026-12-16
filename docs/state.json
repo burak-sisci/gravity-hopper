@@ -2,16 +2,16 @@
   "_aciklama": "Projenin anlık durumu. Claude her oturum başında okur, her görev sonunda günceller (CLAUDE.md > Planlama rutini). Görev tanımları docs/roadmap.md'de; bu dosya yalnızca durumu tutar ve durumun tek doğru kaynağıdır.",
   "schema_version": 1,
   "project": "Gravity Hopper",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "phase": "pre-production",
 
   "current": {
-    "milestone": "M6",
-    "task": "M6-06",
-    "task_title": "Uygulama ikonu: kullanıcının tasarımı",
-    "owner": "shared",
-    "status": "blocked_on_decision",
-    "note": "İkon kullanıcının tasarımıyla hazır (2026-12-15, ADR-118): SVG'ler, PNG'ler, icon.svg, ölçüler katman katman testte. Kapanış D-16'yı (sistem açılış ekranının beyaz zemini) ve telefonda bakmayı bekliyor (standard_queue)."
+    "milestone": "M7",
+    "task": "M7-02",
+    "task_title": "Play Games Services: giriş, liderlik tablosu, başarımlar",
+    "owner": "claude",
+    "status": "in_progress",
+    "note": "Kullanıcı 2026-12-16'da M7'nin 🤖 görevlerini istedi (M6-09 kapısı 2026-12-16'da kullanıcı onayıyla geçildi). M7-03 (günlük meydan okuma) paralelde Sonnet ajanlarıyla yazılıyor. Eklentiler onaylandı (ADR-120); paket adı geçişi şimdi (ADR-121); Türkiye için kendi onay ekranımız (ADR-122)."
   },
 
   "session": {
@@ -23,6 +23,13 @@
 
   "standard_queue": [
     {
+      "task": "M7-03",
+      "owner": "user",
+      "added": "2026-12-16",
+      "reason": "Gözden geçir (varsayımlar, ADR-123): (1) Günlük turda Glimmer, istatistik ve başarımlar normal tur gibi işler; sınırsız denemeyle her denemede kazanılır (yükseltmesiz olduğu için normal turdan az). (2) Biten her günlük tur seriyi sayar (0 m ve duraklatıp çıkılan dahil). (3) HUD'da günlük turda kalıcı rekor yerine günün en iyisi görünür; seri yalnızca sonuç ekranında. (4) Menüdeki Günlük düğmesinde seri ya da günün en iyisi yazmıyor. (5) Saat geri alınırsa geri alınmış gün yeni doğru sayılır, seri 1'den başlar. (6) Günlük Seri izi beyaz → misket limonu.",
+      "resume": "Uygun değilse ilgili kural değişir; testler hazır."
+    },
+    {
       "task": "M6-13",
       "owner": "user",
       "added": "2026-12-15",
@@ -30,144 +37,11 @@
       "resume": "Önce telefondaki kayıt yedeklenir (run-as cat files/savegame_debug.json), deploy.ps1, sonra python tools/phone_startup.py --runs 5. Taban için 4b221a8'den ARM APK'si gerekir."
     },
     {
-      "task": "M6-12",
-      "owner": "user",
-      "added": "2026-11-30",
-      "reason": "Gözden geçir (otonom varsayımlar, ADR-116): (1) 'Oyuncunun yolundaki Glimmer' yorumu: mıknatısın yakaladığı yerden oyuncu mıknatıssız toplama uzaklığında (≈ 1,9 m) geçerse duvar yine itilir, geçmezse itilmez; Glimmer her durumda cüzdana girer. (2) Hedef bantlar (düzenli oyuncu, mıknatıssız; gerilim = duvarın 20 m'den yakın olduğu süre payı): S1 %5–20, S2 %8–30, S3 %15–40, S4 %30–55, S5 ve Taşma %35–60; yakalanma S1–S3 0, S4–S5 ≤ %5, Taşma ≤ %10; tam mıknatısla gerilim en az alt sınır. Ölçülen: %8 / %12 / %23 / %40 / %47 / %44, yakalanma yalnızca Taşma'da %2,1. (3) Sürünme S4 0,675 → 0,6, S5 ve Taşma 0,8 → 0,65. (4) Rahat oyuncu (yolundakinin %40'ını alır) S4'te %33, S5'te %71, Taşma'da %79 yakalanıyor (eskiden %63 / %96 / %100). (5) Yeni yapı telefona yüklenmedi: mesai sonunda telefon bağlı değildi.",
-      "resume": "Telefona yeni yapıyı yükle (kayıt önce yedeklenir), S4–Taşma'da duvarın hissine bak: fazla mı rahat, fazla mı sıkıştırıyor? Bant ya da sürünme değişecekse tests/tools/wall_balance_test.gd ve data/sectors/sector_0[4-6].tres birlikte değişir; tools/wall_balance.gd -- --creep=5:0.7 ile önce denenir."
-    },
-    {
       "task": "M6-06",
       "owner": "user",
       "added": "2026-11-30",
-      "reason": "Karar D-16 (sistem açılış ekranının beyaz zemini: şimdi Gradle mı, M7-01 mi). İkon 2026-12-15'te kullanıcının tasarımıyla değişti (ADR-118); telefonda henüz denenmedi.",
-      "resume": "Yeni yapıyı telefona yükle (önce kayıt yedeği), ana ekranda ikona ve açılışa bak: daire maskesinde mercan halka, çizgilerin 48 dp'de okunması, temalı ikon. D-16'da A ise M6-06 kapanır ve M7-01'in kabulüne beyaz kare eklenir; B ise Gradle kurulur, phone_launch.py 0 beyaz kare verince kapanır."
-    },
-    {
-      "task": "M6-05",
-      "owner": "user",
-      "added": "2026-11-27",
-      "reason": "İsteğe bağlı: pil tüketimi kablosuz ölçüm istiyor (kabul kriteri gereği kullanıcıya bırakıldı). Isınma ve kare süresi ölçüldü, görev kapandı (ADR-114).",
-      "resume": "İstenirse: telefon şarjdan çıkarılmış hâlde 30 dk oynanır, pil yüzdesi baştan ve sondan okunur; sonuç architecture.md §16.1 M6-05'e eklenir."
-    },
-    {
-      "task": "M6-11",
-      "owner": "user",
-      "added": "2026-11-27",
-      "reason": "Gözden geçir (otonom varsayımlar, ADR-112): (1) kalite otomatik düşünce oyuncuya bir şey söylenmiyor; ayarlar ekranında yeni kalite seçili görünür, 'otomatik' göstergesi yok. (2) Bayraktan önceki ayar dosyasında YÜKSEK dışı kalite oyuncunun seçimi sayıldı. (3) Sektör giriş dalgası değiştirilmedi: Redmi'de yüksekte dalga ortalaması 11,7–12,9 ms (60 FPS payının altında), emülatörde yüksek/ortada 26–29 FPS'e iniyor; gerçek zayıf cihaz olmadan ucuzlatmanın kazancı ölçülemez. (4) Android'in oyun / pil kipi FPS tavanı (30–40) da kaliteyi düşürür (kare süresi tavanı GPU yükünden ayıramaz); web'de bu yüzden kapalı.",
-      "resume": "İstenirse: düşürme anında kısa bir bildirim ya da ayarlarda 'OTOMATİK' etiketi (metin TR+EN); dalga için M6-08'de tanıdıkların zayıf telefonunda ölçüm ve ardından %Wash / dalga ağı kopyasını ucuzlatan ayrı bir görev."
-    },
-    {
-      "task": "M6-10",
-      "owner": "user",
-      "added": "2026-11-26",
-      "reason": "Gözden geçir (otonom varsayım, ADR-110): takılma kümesi yineledi (3 turun ikisinde, 11 ve 5 küme) ama nedeni oyunun dışında: başka uygulamaların arka plan işi telefonun 8 çekirdeğini dolduruyor (toplam CPU ≥ %90 olan saniyelerin %94'ünde takılma, < %60'ta %1,9); bilerek verilen CPU yüküyle küme o anda doğuyor. Oyunda değişiklik yapılmadı; görev 'neden bulundu, sayılarla yazıldı' olarak kapandı.",
-      "resume": "İstenirse: Android oyun performans ipucu (ADPF) bir eklenti ister (.clauderules §1 onayı); bugün gerekçe zayıf. Ayrıca bugünkü ortalamalar M6-03'ten 0,9–1,0 ms yüksek: en olası neden oyunun üstündeki iki odak aracı katmanı (M6-03'te kapalıydı). M6-11 ölçümünde o araç kapalıyken ölçmek gerekir; mesai başında hatırlatılır."
-    },
-    {
-      "task": "M6-03",
-      "owner": "user",
-      "added": "2026-11-25",
-      "reason": "Gözden geçir (otonom varsayım, ADR-109): M6-03 ölçüm görevi olarak kapandı. Yüksek kalite S3–S5'te ≤ 10 ms tutuyor, Taşma'da 64 evreden biri 10,16; ama sektör giriş dalgası yüksekte 11,7–12,9 ms (M4-13'te 12,7 kabul edilmişti) ve takılma kümesi ölçütün üstünde. Bunlar M6-10 (küme) ve M6-11 (dalga, kalite kuralı) görevlerine devredildi. Uygun mu?",
-      "resume": "Uygun değilse M6-03 yeniden açılır ve kapanışı M6-10 / M6-11'in düzeltmesine bağlanır."
-    },
-    {
-      "task": "M6-07",
-      "owner": "user",
-      "added": "2026-11-22",
-      "reason": "Kullanıcı görevi: Google Play Console hesabı (25 $).",
-      "resume": "Kimlik doğrulaması günler sürebilir; erken açılması iyi olur."
-    },
-    {
-      "task": "M6-08",
-      "owner": "user",
-      "added": "2026-11-22",
-      "reason": "Kullanıcı görevi: tanıdıkların telefonlarında test.",
-      "resume": "M6'nın Claude görevleri bitince APK / web linkiyle."
-    },
-    {
-      "task": "M6-09",
-      "owner": "user",
-      "added": "2026-11-22",
-      "reason": "Kapı: M6 oyun testi ve Planlama Gözden Geçirmesi.",
-      "resume": "Otonom mesaide geçilmez. D-13 ve D-14 2026-11-23'te karara bağlandı."
-    },
-    {
-      "task": "M6-03",
-      "owner": "user",
-      "added": "2026-11-21",
-      "reason": "Dinle (varsayım, ADR-101): müzik ölçülen ortalama 206 → 156 kbps'e indirildi (indirme boyutu < 40 MB için). Ölçülen kayıp: Kervan'da 8–16 kHz SNR 13,9 → 6,9 dB. Kulaklıkla bir turda fark duyuluyor mu?",
-      "resume": "Beğenilmezse tools/music/build.py OGG_COMPRESSION geri 0.4 yapılır; o zaman 32 bit telefonlarda boyut 42,8 MB olur ve başka bir yerden (mimari, parça sayısı) kısılması gerekir."
-    },
-    {
-      "task": "M6-01",
-      "owner": "user",
-      "added": "2026-11-21",
-      "reason": "Gözden geçir (varsayım, ADR-099): çentikli telefonda ekranlar çentiğin tamamı kadar değil, ekranların zaten bıraktığı payı (üstte 60 px) aşan kısmı kadar iner (Redmi'de 34 px).",
-      "resume": "Ölçülen: Redmi çentiği 94 px, köşe yarıçapı 102 px; cüzdan 34 px indi, zemin çentik şeridini kaplıyor, duraklat düğmesi güvenli alan çizgisinde. En üstteki öğe çentik çizgisine değiyor (boşluk 0 px). Yan / alt 60 px'lik profil M6-01'de (ADR-108) düzeltildi: sütunlar daralıyor. Üst kayma beğenilmezse SafeArea.DESIGN_MARGINS küçültülür (0 → çentiğin tamamı kadar iner); UI kabulü yine ölçer."
-    },
-    {
-      "task": "M5-10",
-      "owner": "user",
-      "added": "2026-11-18",
-      "reason": "Gözden geçir (varsayım, ADR-096): menü parçası Liman'ın zevki; sonuç ekranının sessiz olması; dokunuş sesinin her neon düğmede (HUD duraklat, mağazada Al dahil; Al'da satın alma sesi üstüne biner) çalması.",
-      "resume": "Ölçülenler: Liman −17,30 LUFS (tur ortalamasına +0,04 LU), tepe −4,67 dBTP; dokunuş −3,0 dB (sık), satın alma +3,0 dB (ödül); Redmi'de geçiş 29 adım, toplam güç ±0,005 dB, boşluk yok. Beğenilmezse: parça tools/music/tracks/harbor.py'de yeniden bestelenir; sonuç ekranına menü parçası eklenebilir (MENU_MUSIC_STATES); düğme bazında click_sound kapatılabilir."
-    },
-    {
-      "task": "M5-06",
-      "owner": "user",
-      "added": "2026-11-12",
-      "reason": "Gözden geçir (varsayım, ADR-092): devamdan sonraki müzik–vuruş farkı 'en çok 1 kare' ölçütü.",
-      "resume": "Redmi'de 9 devamda 1–22 ms (ortalama ≈ 11 ms); biri (22 ms) 16,7 ms'yi aşıyor. Aynı oturumda duraklatmasız oyunda fark 33–36 ms (yeniden konumlama sınırı 40 ms). Kalan fark cihazın ses tamponu ölçüsünün gürültüsü; ikinci bir yerleştirme ancak yeni bir rastgele sonuç verir ve duyulur bir atlama ekler. Varsayım: kabul edildi. Kulakla devamdan sonra ritim kayık duyulursa yeniden bakılır."
-    },
-    {
-      "task": "M5-04",
-      "owner": "user",
-      "added": "2026-11-12",
-      "reason": "Gözden geçir (varsayım, ADR-090): satın alınan iz hemen kuşanılıyor; mağaza tek ekran, iki sekme.",
-      "resume": "İz alınınca ayrıca KUŞAN'a basmak gerekmiyor (oyuncunun beklediği sanıldı). Menüdeki Yükseltmeler ve İzler aynı mağazayı ilgili sekmesiyle açıyor. İstenirse alım kuşanmadan ayrılır ya da iki ayrı ekran yapılır."
-    },
-    {
-      "task": "M5",
-      "owner": "user",
-      "added": "2026-11-09",
-      "reason": "Gözden geçir (varsayım, M4 Planlama Gözden Geçirmesi, ADR-086): M5 akışı ve görev bölümü.",
-      "resume": "İlk açılış menüsüz tura girer (GDD §18), FTUE bitince açılışlar ana menüden; ölüm → sonuç ekranı → Tekrar / Menü. M5 12 göreve bölündü; yeni M5-10 menü müziği ve arayüz sesleri. İstenirse her açılış doğrudan tura girer, menü yalnızca sonuç ekranından açılır."
-    },
-    {
-      "task": "M4-16",
-      "owner": "user",
-      "added": "2026-11-08",
-      "reason": "Gözden geçir (varsayım, ADR-082): yükseltmelerin toplamı ≈ 22.000 → 26.220.",
-      "resume": "Sık Glimmer (S1 ≈ saniyede bir, üstte vuruş başına biraz daha sık) ile düzenli oyuncu eski fiyatlarla bütün yükseltmeleri 10–11 günde bitiriyordu (hedef ≈ 2 hafta). Yoğunluğu azaltmak günleri pek değiştirmedi (oyuncu üst kontrol noktasından başlayıp dakikada aynı Glimmer'ı alıyor). Seçilen: üst kademe fiyatları %15–40 artırıldı, en ucuz Mıknatıs 60 → 40 (ilk yükseltme 3. turda). GDD'deki 22.000, eski Glimmer değerinden türetilmiş tahmindi; asıl hedef '2 hafta' sayıldı. İstenirse fiyatlar korunup Glimmer seyrekleştirilir; hedef testi ölçer."
-    },
-    {
-      "task": "M4-14",
-      "owner": "user",
-      "added": "2026-11-08",
-      "reason": "Gözden geçir: oyuncu profili varsayımları ve sektör bonusunun küçülmesi.",
-      "resume": "Düzenli oyuncu varsayımı: günde 20 dk, ≈ 14 tur; ilk tur ≈ 320 m (≈ 25 sn); 7. günde en iyi ≈ 4600 m. Kullanıcı M4-15'te kendi turlarıyla karşılaştırır (gerçek ilk turları kısa / uzun mu?). Sektör bonusu 25 → 10 × sektör oldu (S1'i geçmek 10 Glimmer ≈ bir parçacık): tur sonu ekranında (M5) bonus küçük görünebilir; istenirse bonus artırılıp Glimmer değeri azaltılır, hedef testi bunu ölçer."
-    },
-    {
-      "task": "M5-02",
-      "owner": "claude",
-      "added": "2026-11-08",
-      "reason": "Not (benzetimden): kontrol noktası seçiminin tempoya etkisi.",
-      "resume": "Yeni değerlerle 'hep en yüksek sektörden' başlayan düzenli oyuncu da 13 günde bitiriyor (tur başı 1. gün 20, orta 80; günde 28 kısa tur); 'hep S1'den' 15 gün. Menüde varsayılan seçim için büyük risk kalmadı; yine de en iyi kazanç en yüksekte değil (architecture §13.1)."
-    },
-    {
-      "task": "M5-07",
-      "owner": "user",
-      "added": "2026-11-12",
-      "reason": "Gözden geçir (varsayım): tanıtım parçası 14 vuruş boş duvar + oyuncunun duvarında tek diken + karşı duvarda 3 Glimmer; dokunmayan oyuncu 7,6 sn sonra 89 m'de ölür. El ekranın ortasında, alt yarıda; Yükseltmeler vurgusu yeşil kenar + 1,06 ölçek nabız.",
-      "resume": "Kullanıcı ilk açılışı oyuncu gözüyle denesin (kayıt silinerek): el anlaşılıyor mu, ilk diken çok mu geç / erken?"
-    },
-    {
-      "task": "M5-08",
-      "owner": "user",
-      "added": "2026-11-12",
-      "reason": "Karar / gözden geçir: Godot titreşimi Android'e 'dokunma geri bildirimi' (usage TOUCH) olarak gönderiyor. Redmi'de sistem dokunma titreşimi kapalı (haptic_feedback_enabled=0), bu yüzden 7 isteğin 7'si de ignored_for_settings: oyun bu telefonda titremiyor. Varsayım: sistem ayarına uymak doğru; oyun ayarından ayrı titreşim istenirse Android eklentisi gerekir (.clauderules §1, onay).",
-      "resume": "Kullanıcı telefonda Ayarlar → Ses ve titreşim → Dokunma geri bildirimi'ni açıp titreşimin hissini (çevirme çok hafif mi, ölüm belirgin mi) denesin; sistem kapalıyken de titremeli mi kararını versin."
+      "reason": "Telefonda bak (D-16 B ile kapandı, ADR-119): ikon 2026-12-15'te kullanıcının tasarımıyla değişti (ADR-118). 2026-12-16 Redmi'ye yeni paketle yüklendi; beyaz kare 0/5 tur (en yüksek beyaz payı 0,041, zemin 0,42–0,84 sn); kayıt eski paketten taşındı (3 dosya bayt bayt aynı, günlükte glimmers=5805 best=8990).",
+      "resume": "Kullanıcı ana ekranda ikona bakar (mercan halka, temalı ikon). Açılış ekranında ikon kaldırıldı (kullanıcı kararı, ADR-124); kullanıcı ilk açılışta yalnızca stüdyo girişinin göründüğüne bakar. Eski com.gravityhopper.dev uygulamasını kullanıcı siler."
     }
   ],
 
@@ -179,8 +53,8 @@
     { "id": "M3", "title": "Görsel ve işitsel kimlik",     "status": "done",        "user_approved": true, "approved_on": "2026-10-21" },
     { "id": "M4", "title": "Meta döngü",                   "status": "done",        "user_approved": true, "approved_on": "2026-11-08", "note": "15 atomik görev (ADR-066); kapıda M4-16 (Glimmer yoğunluğu) eklendi" },
     { "id": "M5", "title": "Arayüz ve akış",               "status": "done",        "user_approved": true, "approved_on": "2026-11-22" },
-    { "id": "M6", "title": "Cihaz uyumu ve performans",    "status": "in_progress", "user_approved": false },
-    { "id": "M7", "title": "Sosyal katman ve gelir",       "status": "not_started", "user_approved": false },
+    { "id": "M6", "title": "Cihaz uyumu ve performans",    "status": "done", "user_approved": true, "approved_on": "2026-12-16" },
+    { "id": "M7", "title": "Sosyal katman ve gelir",       "status": "in_progress", "user_approved": false },
     { "id": "M8", "title": "Kapalı test ve yayın",         "status": "not_started", "user_approved": false }
   ],
 
@@ -296,31 +170,25 @@
     "M6-11",
     "M6-05",
     "M6-12",
-    "M6-13"
+    "M6-13",
+    "M6-07",
+    "M6-08",
+    "M6-06",
+    "M7-01",
+    "M6-09",
+    "M7-03"
   ],
 
   "blockers": [],
 
-  "pending_user_decisions": [
-    {
-      "id": "D-16",
-      "task": "M6-06",
-      "added": "2026-11-30",
-      "question": "M6-06'nın ikonu ve düz boot ekranı bitti, ölçüler testte. Kalan tek şey: Android 12+ sistem açılış ekranının zemini açık temalı telefonlarda beyaz (Redmi'de açık temada ölçüldü: her soğuk açılışta ≈ 0,8–1 sn, ekranın %98,9'a kadarı beyaz; koyu temada ölçülmedi). Yeni yapının derlenmiş hâldeki açılış süresi eski yapınınkiyle örtüşüyor (eski yapının derleme durumu ölçülmedi; yeni kurulan yapı ilk açılışlarda ≈ 0,2 sn daha yavaş). Godot'un hazır şablonu bu zemini değiştiremiyor; düzeltme Gradle derlemesi istiyor (yol haritasında M7-01). Gradle ilk derlemede yüzlerce MB indirir (Gradle + Android kütüphaneleri, bilgisayarın kullanıcı klasörüne) ve projeye bir `android/` derleme klasörü ekler; her dışa aktarma da yavaşlar. Nasıl ilerleyelim?",
-      "options": [
-        "A (önerim): M6-06'yı şimdi kapat; beyaz zemin M7-01'in (Gradle) kabul kriterine eklenir (`splash_screen/background_color` hazır, `phone_launch.py` 0 beyaz kare vermeli). O zamana kadar açık temalı telefonlarda açılışta kısa beyaz ekran kalır.",
-        "B: Gradle'ı (M7-01) şimdi M6-06 içinde aç: indirmeye ve `android/` klasörüne onay vermiş olursun. Beyaz kare M6'da kapanır, M6-08 tanıdık testinde de görünmez."
-      ],
-      "recommendation": "A: Gradle M7-01'de zaten açılacak ve iş orada tek seferde yapılır; M6'daki her telefon ölçümü Gradle'sız daha hızlı derlenir. Beyaz ekran ≈ 0,8–1 sn (açık temada ölçüldü); M6-08'de oynanış denenecek. Tanıdık testinden önce kapanmasını istersen B."
-    }
-  ],
+  "pending_user_decisions": [],
 
   "open_technical_questions": [
     { "id": "S-01", "question": "Compatibility renderer'da 2D glow: Redmi'de görüntü ve maliyet", "resolve_in": "M0-09", "status": "resolved", "answer": "Glow çalışıyor (Canvas arka plan, 3B kamera gerekmez; hdr_scale 0.2, eşik 0.3, yoğunluk 2.0) ama Redmi'de kare süresi 8,4 → 17,5 ms, 120 → 57 FPS. Sahte parlama 8,4 ms (≈ +0,9 ms GPU) → ADR-020: sahte parlama." },
     { "id": "S-02", "question": "HUD'u parlamadan background_canvas_max_layer ile ayırmak", "resolve_in": "M0-09", "status": "resolved", "answer": "Evet: max_layer 0 iken katman 10'daki HUD parlamıyor (telefonda doğrulandı). Sahte parlamada sorun zaten yok." },
     { "id": "S-03", "question": "Android'de müzik kayma eşiği ve gecikme telafisi", "resolve_in": "M2-18", "status": "resolved", "answer": "Redmi'de kayma 17–25 ms (M2-20, gerçek müzikle); 40 ms eşiği uygun. get_output_latency Android'de 0 ms dönüyor ama kulak testlerinde (M2-18 metronom, M2-20 müzik) geç kalan ses duyulmadı. Başka cihazlarda gerekirse M5-05'te 'ses kaydırma' ayarı." },
     { "id": "S-04", "question": "Godot 4.7 Android debug anahtarını otomatik oluşturuyor mu?", "resolve_in": "M0-08", "status": "resolved", "answer": "Evet: %APPDATA%/Godot/keystores/debug.keystore otomatik oluştu; Java ve SDK yolları da editör ayarlarına kendiliğinden yazıldı." },
-    { "id": "S-05", "question": "Play Games ve AdMob eklentilerinin 4.7 uyumlu sürümleri", "resolve_in": "M7", "status": "open" },
+    { "id": "S-05", "question": "Play Games ve AdMob eklentilerinin 4.7 uyumlu sürümleri", "resolve_in": "M7", "status": "resolved", "answer": "Araştırıldı 2026-12-16 (ADR-120): godot-play-game-services v3.4.0, godot-admob v7.0 (Godot 4.7+), godot-share v6.0; üçü de MIT, Android v2 eklentisi, Gradle ister. Google SDK'ları Gradle'da indirilir (Google şartları)." },
     { "id": "S-06", "question": "Türkçe karakter destekli, lisansı temiz neon font", "resolve_in": "M3-17", "status": "resolved", "answer": "M3-17: Exo 2 (OFL), Türkçe harfleri tam; Orbitron'da Ğ İ Ş ğ ş · eksikti, elendi (architecture.md §12)." },
     { "id": "S-07", "question": "Emülasyon fare olaylarının DEVICE_ID_EMULATION ile ayrılması", "resolve_in": "M2-18", "status": "resolved", "answer": "M0-10: ekransız 8 durum ve Redmi'de adb ile 3 dokunuş = 3 sayım. Gerçek iki başparmak denemesi M2-18 oyun testinde geçti; testte bulunan hızlı çift dokunuş sorunu ADR-036 ile giderildi." },
     { "id": "S-08", "question": "Sahne aracı --headless --script modunda autoload'lara başvuran betikleri yükleyebiliyor mu?", "resolve_in": "M0-06", "status": "resolved", "answer": "Evet: --headless --script modunda autoload'lar yükleniyor (M0-06 denemesi). Sahne aracı GDScript ile yazılır." },
@@ -364,7 +232,7 @@
       "wireless_paired": false,
       "wireless_status": "deferred (ADR-019, kullanıcı kararı 2026-10-07)",
       "wireless_notes": "Okul ağında (sdu.edu.tr) telefon ve PC farklı alt ağlarda, TCP erişimi yok → kablosuz eşleştirme başarısız (2026-10-06). Eşleştirme evde ya da PC Mobil etkin noktası üzerinden yapılacak. Telefon hotspot açınca kablosuz hata ayıklama çalışmaz (Android kısıtı).",
-      "system_locale": "en-US (oyun cihazda İngilizce açılır). Türkçe denemek için uygulamaya özel dil: adb shell cmd locale set-app-locales com.gravityhopper.dev --locales tr-TR (geri almak: --locales '\"\"'); Godot bunu tanıyor (M0-10).",
+      "system_locale": "en-US (oyun cihazda İngilizce açılır). Türkçe denemek için uygulamaya özel dil: adb shell cmd locale set-app-locales com.besstudio.gravityhopper --locales tr-TR (geri almak: --locales '\"\"'); Godot bunu tanıyor (M0-10).",
       "perf_notes": "Uygulama 120 Hz'de çalışıyor. Android'de vsync kapatılamıyor; Godot GPU zamanlayıcısı GLES'te -1. GPU yükü: adb shell cat /sys/class/kgsl/kgsl-3d0/gpubusy (uygulama okuyamıyor, kabuk okuyor). Ayrıntı architecture.md §16.1."
     }
   },
@@ -402,7 +270,10 @@
   },
 
   "last_session": {
-    "date": "2026-12-15",
+    "date": "2026-12-16",
+    "summary_2026_12_16": "Standart mesai (devam). Kullanıcı M6-07 (Play Console) ve M6-08'i (tanıdık testi) bitirdi; D-16 = B. M7-01: Gradle açıldı (ADR-119); Godot temayı dışa aktarmada yeniden yazıyor, açılış zemini #050a1a (APK kaynağında doğrulandı). Emülatör gh_api36 (Android 16, açık tema): yeni yapı 0/5 turda beyaz; eski yapı aynı koşulda 16 beyaz kare (≈ 2,3 sn). M6-06 kapandı (telefonda bakış kuyrukta). Yayın Gradle APK'sı cihaz başına 39,24 MB (tahmin 39,40); size_report saklanan (sıkıştırılmamış) .so'ları deflate ile sayıyor. Kullanıcı kararları: üç eklenti onaylı (ADR-120), paket adı şimdi com.besstudio.gravityhopper (ADR-121), Türkiye için kendi onay ekranımız (ADR-122).",
+    "decisions_2026_12_16": "Kullanıcı M6-09'u tamamladı ve standard_queue'daki gözden geçirmeleri yanıtladı: M6-12 bantlar ve 'yoldaki Glimmer' onaylı; M6-05 pil ölçümü gereksiz (onaylandı); M6-11 sessiz kalite düşüşü uygun; M6-10 takılmanın nedeni dışarıda, oyunda değişiklik yok; M6-03 sektör giriş dalgası (11,7–12,9 ms) kabul; müzik 156 kbps, menü sesleri (M5-10), müzik–vuruş toleransı (M5-06) onaylı; M6-01 çentik payı, M5-04 iz kuşanma, M5 akışı, M4-16 fiyat toplamı, M4-14 profil, M5-02 notu, M5-07 tanıtım onaylı; M5-08 titreşim sistem dokunma geri bildirimine bağlı kalır. Telefonda denenecek: M6-13 stüdyo girişi, M6-06 ikon. Yeni kural: kullanıcının okuduğu her şey Türkçe.",
+    "date_previous_2": "2026-12-15",
     "summary_2026_12_15_icon": "M6-06 ikonu kullanıcının tasarımıyla değişti (ADR-118): SonIcon.dc.html (çizim kalınlığı) branding/icon/*.svg'ye aktarıldı; aktarım farkı OKLab ΔE en çok 0,0085. Testler: zemin yalnızca tek renk; kontrast katman katman (daire ↔ zemin en düşük 3,13; çizgiler ↔ daire %5'lik 3,95, ince kenar pikselleri 2,87); güvenli alana 1 piksel köşegen payı (33,3 / 33,4); tek renkli = çizgiler. Bekçi: 5 saatlik limitte kalan < %20 olunca pencere başına bir kez uyarır (~/.claude/hooks/usage_guard.js, 15 dk aralık). Emülatörde denendi (gh_low720, Android 11): APK katmanları kaynakla piksel piksel aynı, ekrandaki ikon beklenen çizimle ortanca ΔE 0,012, mercan halka görünür, ikon oyunu açıyor; bağımsız doğrulayıcı 7/7 doğruladı. Telefonda ve temalı ikonda (Android 13+) denenmedi.",
     "summary_2026_12_15": "Standart mesai. M6-13 bitti (ADR-117): kullanıcının CSS açılış animasyonu Godot'a taşındı (StudioIntro, CssKeyframes, StudioLogo, Unbounded kesitleri), %93'te (5,58 sn) devir, dokunuşla 0,25 sn'de geçiş, arka plandan dönüşte yok; emülatörde ek bekleme +5,29 / +5,58 sn. Telefon ölçümü kullanıcı isteğiyle sona bırakıldı (standard_queue). Sıradaki: kullanıcının yeni ikon tasarımı (M6-06).",
     "date_previous": "2026-11-30",

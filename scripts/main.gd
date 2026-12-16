@@ -19,6 +19,10 @@ extends Node
 ## ile atlanır) IntroLayer'a giriş ekranı kurulur; menü ya da ilk tur giriş bitince (`finished`)
 ## kurulur. Giriş sürerken GameManager BOOT durumunda kalır: tur ve menü açılmaz, o sırada gelen
 ## tur istekleri (debug `--start-sector=`) girişten sonraya ertelenir ya da yok sayılır.
+## Günlük meydan okuma (M7-03, GDD §17): Events.daily_requested bugünün (UTC) haritasıyla tur kurar:
+## tohum tarihten (DailyChallenge), yük yükseltmesiz (Progression.loadout(true)), iz kalır,
+## S1'den başlar, rekor çizgisi günün en iyisinde. Tekrar günlük turdan sonra yine günlük tur
+## kurar (sınırsız deneme); Başla ya da debug başlatma normal kipe döner.
 
 const DEBUG_LAYER_PATH: String = "res://scenes/debug/debug_layer.tscn"
 const RUN_SCENE: PackedScene = preload("res://scenes/levels/run.tscn")
@@ -30,6 +34,8 @@ var _run: Run
 ## seçim değişince sonraki turdan geçerli. Debug 5 tuşu ve --start= Events.start_requested ile
 ## kilide bakmadan başka bir sektörden hemen başlatır. Ölüm ve Tekrar'dan sonra da aynı sektör.
 var _start_sector: int
+## Son kurulan tur günlük meydan okuma mı (Tekrar aynı kipi sürdürür).
+var _daily: bool = false
 var _auto_quality: AutoQuality = AutoQuality.new()
 ## Önceki karenin gerçek zamanı (µs; Engine.time_scale'den bağımsız).
 var _last_frame_usec: int = 0
@@ -59,7 +65,8 @@ func _ready() -> void:
 	Events.retry_requested.connect(_start_run)
 	Events.start_requested.connect(_on_start_requested)
 	Events.start_sector_selected.connect(_on_start_sector_selected)
-	Events.play_requested.connect(_start_run)
+	Events.play_requested.connect(_on_play_requested)
+	Events.daily_requested.connect(_on_daily_requested)
 	Events.app_state_changed.connect(_on_app_state_changed)
 	_start_sector = Progression.start_sector
 	if StudioIntro.should_show(get_tree().current_scene == self, OS.get_cmdline_user_args()):
@@ -116,29 +123,62 @@ func _apply_safe_area() -> void:
 				get_viewport().get_visible_rect().size])
 
 
-## Varsa eski turu kaldırır, yeni tohumla yeni bir tur kurar ve GameManager'a bildirir.
+## Başla: normal kipte, seçili kontrol noktasından tur.
+func _on_play_requested() -> void:
+	_daily = false
+	_start_run()
+
+
+## Günlük: bugünün haritasıyla günlük tur.
+func _on_daily_requested() -> void:
+	_daily = true
+	_start_run()
+
+
+## Varsa eski turu kaldırır, yeni tohumla yeni bir tur kurar ve GameManager'a bildirir. Kip
+## (normal / günlük) son istekten gelir.
 ## Turlar arasında düğüm oluşturmak serbesttir; tur sırasında yasaktır (.clauderules §6).
 func _start_run() -> void:
 	if _intro != null:
 		return
 	_remove_run()
-	var run_seed: int = GameManager.new_run_seed()
 	_run = RUN_SCENE.instantiate() as Run
-	_run.run_seed = run_seed
-	_run.start_sector = _start_sector
-	_run.record_height = Progression.best_height_m
-	var loadout: RunLoadout = Progression.loadout()
-	_run.loadout = loadout
 	_run.chunk_pools = _chunk_pools
-	# İlk açılış turu (M5-07): ilk parça tanıtım parçası, ekranda "dokun" eli.
-	var first_run: bool = not Progression.ftue_done
-	_run.ftue = first_run
+	var daily_key: String = _build_daily_run() if _daily else ""
+	if not _daily:
+		_build_normal_run()
 	_world.add_child(_run)
+	if _daily:
+		GameManager.begin_run(_run.run_seed, DailyChallenge.START_SECTOR, _run.loadout, daily_key)
+		return
 	# Run, katalog dışı sektörü sınırlar; duyurulan sektör gerçek başlangıçtır.
 	_start_sector = _run.start_sector
-	GameManager.begin_run(run_seed, _start_sector, loadout)
-	if first_run:
+	GameManager.begin_run(_run.run_seed, _start_sector, _run.loadout)
+	if _run.ftue:
 		_hud.show_tap_hint()
+
+
+## Normal tur: yeni tohum, seçili kontrol noktası, kalıcı rekor, yükseltmelerin yükü; ilk açılış
+## turunda (M5-07) ilk parça tanıtım parçası ve ekranda "dokun" eli.
+func _build_normal_run() -> void:
+	_run.run_seed = GameManager.new_run_seed()
+	_run.start_sector = _start_sector
+	_run.record_height = Progression.best_height_m
+	_run.loadout = Progression.loadout()
+	_run.ftue = not Progression.ftue_done
+
+
+## Günlük tur: bugünün tohumu, S1, günün en iyisi rekor çizgisinde, yükseltmesiz yük, tanıtım yok.
+## Gün tur başında bir kez okunur (tohum, rekor ve kayıt günü aynı gün); kayıt günü döner.
+func _build_daily_run() -> String:
+	var today: int = DailyChallenge.today()
+	_run.run_seed = DailyChallenge.seed_for(today)
+	_run.start_sector = DailyChallenge.START_SECTOR
+	var key: String = DailyChallenge.key_of(today)
+	_run.record_height = Progression.daily.best_for(key)
+	_run.loadout = Progression.loadout(true)
+	_run.ftue = false
+	return key
 
 
 ## Görsel kalite kararı: yalnızca tur sürerken sayılır (menü, duraklatma ve sonuç ekranı hariç).
@@ -163,6 +203,7 @@ func _apply_quality() -> void:
 
 
 func _on_start_requested(sector: int) -> void:
+	_daily = false
 	_start_sector = sector
 	if _intro != null:
 		_start_after_intro = true

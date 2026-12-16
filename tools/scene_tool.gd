@@ -16,7 +16,9 @@ extends SceneTree
 const DEFAULT_DIR: String = "res://"
 ## Varsayılan taramada atlanır: motor önbelleği, dış eklentiler, araçlar (deneme düzenekleri
 ## dahil) ve testler.
-const SKIP_DIRS: Array[String] = ["res://.godot", "res://addons", "res://tools", "res://tests"]
+const SKIP_DIRS: Array[String] = [
+	"res://.godot", "res://addons", "res://android", "res://tools", "res://tests"
+]
 const NODE_PATH_FUNCS: Array[String] = ["get_node", "get_node_or_null"]
 ## Bu sözcüklerden sonra gelen % işareti mod işlemi değil, benzersiz ad başlangıcıdır.
 const KEYWORDS: Array[String] = [

@@ -42,12 +42,12 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -440.0
-offset_top = -740.0
+offset_top = -700.0
 offset_right = 440.0
-offset_bottom = 760.0
+offset_bottom = 800.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 32
+theme_override_constants/separation = 24
 alignment = 1
 
 [node name="Title" type="Label" parent="Column"]
@@ -101,6 +101,12 @@ custom_minimum_size = Vector2(880, 200)
 text = "MENU_PLAY"
 script = ExtResource("4_neon_button")
 font_size = 84
+
+[node name="DailyButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(880, 150)
+text = "MENU_DAILY"
+script = ExtResource("4_neon_button")
 
 [node name="PlayGap" type="Control" parent="Column"]
 custom_minimum_size = Vector2(0, 20)

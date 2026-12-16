@@ -41,6 +41,17 @@ grow_vertical = 2
 theme_override_constants/separation = 32
 alignment = 1
 
+[node name="DailyLabel" type="Label" parent="Content/Column"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 70)
+auto_translate_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_neon_label")
+color = Color(0, 0.85, 1, 1)
+font_size = 48
+
 [node name="HeightLabel" type="Label" parent="Content/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 200)
@@ -60,6 +71,17 @@ vertical_alignment = 1
 script = ExtResource("2_neon_label")
 tone = 3
 font_size = 52
+
+[node name="StreakLabel" type="Label" parent="Content/Column"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 60)
+auto_translate_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_neon_label")
+tone = 3
+font_size = 44
 
 [node name="EarnedLabel" type="Label" parent="Content/Column"]
 unique_name_in_owner = true

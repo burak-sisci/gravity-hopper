@@ -58,7 +58,10 @@ func default_data() -> Dictionary[String, Variant]:
 		},
 		"trails": {"owned": ["trail_default"], "equipped": "trail_default"},
 		"stats": {"runs": 0, "total_height_m": 0, "near_misses": 0, "glimmers_earned": 0},
-		"daily": {"last_date": "", "best_height_m": 0},
+		# Günlük meydan okuma (M7-03): last_date + best_height_m = o UTC günün en iyisi; streak_date =
+		# günlük turun en son bitirildiği gün, streak_days = o güne dek ardışık gün sayısı. Eski
+		# kayıtta eksik alanlar buradan tamamlanır (sürüm artmaz).
+		"daily": {"last_date": "", "best_height_m": 0, "streak_days": 0, "streak_date": ""},
 		"ftue_done": false,
 	}
 

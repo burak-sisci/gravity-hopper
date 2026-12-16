@@ -76,6 +76,18 @@ script = ExtResource("3_neon_label")
 tone = 4
 font_size = 36
 
+[node name="DailyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+auto_translate_mode = 2
+offset_left = 44.0
+offset_top = 250.0
+offset_right = 520.0
+offset_bottom = 300.0
+script = ExtResource("3_neon_label")
+color = Color(0, 0.85, 1, 1)
+font_size = 36
+
 [node name="SectorBanner" type="Label" parent="."]
 unique_name_in_owner = true
 visible = false

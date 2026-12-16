@@ -133,6 +133,32 @@ func test_load_conforms_to_the_schema() -> void:
 	assert_int(loaded["version"]).is_equal(SaveManager.SCHEMA_VERSION)
 
 
+## Günlük meydan okuma bölümü (M7-03): M7-03 öncesi kayıtta yalnızca last_date ve best_height_m
+## vardı, hiç bölüm yoktu da olabilir; seri alanları varsayılanla tamamlanır, eski değerler durur
+## (alan eklemek sürüm artırmaz, §11).
+func test_old_daily_section_gains_the_streak_fields() -> void:
+	var fresh: Dictionary = SaveManager.default_data()["daily"]
+	assert_array(fresh.keys()).contains_exactly_in_any_order([
+		"last_date", "best_height_m", "streak_days", "streak_date"])
+	assert_int(fresh["streak_days"]).is_equal(0)
+	assert_str(fresh["streak_date"]).is_empty()
+	_write_text(SaveManager.main_path(), JSON.stringify({
+		"version": 1, "glimmers": 9,
+		"daily": {"last_date": "2026-12-01", "best_height_m": 40.0},
+	}))
+	var daily: Dictionary = SaveManager.load_game()["daily"]
+	assert_str(daily["last_date"]).is_equal("2026-12-01")
+	assert_int(daily["best_height_m"]).is_equal(40)
+	assert_int(daily["streak_days"]).is_equal(0)
+	assert_str(daily["streak_date"]).is_empty()
+	assert_int(SaveManager.last_source).is_equal(SaveManager.Source.MAIN)
+	# Bölüm hiç yoksa ya da bozuksa tamamı varsayılan.
+	_write_text(SaveManager.main_path(), JSON.stringify({"version": 1, "daily": "bozuk"}))
+	assert_bool(SaveManager.load_game()["daily"] == fresh).is_true()
+	_write_text(SaveManager.main_path(), JSON.stringify({"version": 1}))
+	assert_bool(SaveManager.load_game()["daily"] == fresh).is_true()
+
+
 func test_migration_runs_step_by_step() -> void:
 	var steps: Dictionary[int, Callable] = {1: _v1_to_v2, 2: _v2_to_v3}
 	var migrated: Dictionary = SaveManager.migrate({"version": 1, "shards": 5}, 1, 3, steps)

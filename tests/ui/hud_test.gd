@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 ## harfleri önceden çizer (M3-19). Final (M4-13): Büyük Depolama Birimi afişi; bütün afişler iki
 ## dilde kutularına sığar. Duraklat (M5-06): sağ üstteki düğme HUD'da dokunuşu yutan tek öğe;
 ## dokunuşu oyuncuyu çevirmez, turu duraklatır; üst şerit her oranda ölçülerde.
+## Günlük meydan okuma (M7-03): hud_daily_test.gd'de; yeni yazı üst şeritte çakışmaz.
 
 const UI: GDScript = preload("res://tests/ui/ui_acceptance.gd")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
@@ -290,7 +291,7 @@ func test_taps_on_labels_flip_player() -> void:
 	await _physics_frames(SETTLE_FRAMES)
 	var player: Player = main.get_node("%World").get_child(0).get_node("Player") as Player
 	var labels: Array[Node] = main.get_node("UI/Hud").find_children("*", "NeonLabel", true, false)
-	assert_int(labels.size()).is_equal(6)
+	assert_int(labels.size()).is_equal(7)
 	for node: Node in labels:
 		var label: NeonLabel = node as NeonLabel
 		label.visible = true
@@ -324,6 +325,10 @@ func test_pause_button_layout_and_visibility() -> void:
 			var items: Array[Control] = []
 			for path: String in ["%HeightLabel", "%BestLabel", "%GlimmerLabel", "%PauseButton"]:
 				items.append(hud.get_node(path) as Control)
+			# Günlük kipte rekor satırının altındaki başlık da üst şeritte çakışmaz.
+			var daily_label: Control = hud.get_node("%DailyLabel") as Control
+			daily_label.visible = true
+			items.append(daily_label)
 			var problems: Array[String] = UI.profile_problems(items, hud, profile)
 			assert_array(problems).override_failure_message("profil %d %.3f: %s" % [profile, aspect,
 					problems]).is_empty()
@@ -367,7 +372,8 @@ func test_labels_warm_every_glyph_they_can_show() -> void:
 	var sectors: SectorCatalog = (_hud as Object).get("sectors") as SectorCatalog
 	var shown: Dictionary[String, String] = {
 		"%HeightLabel": tr("HUD_HEIGHT") % 1234567890,
-		"%BestLabel": tr("HUD_BEST") % 1234567890,
+		"%BestLabel": tr("HUD_BEST") % 1234567890 + tr("HUD_DAILY_BEST") % 1234567890,
+		"%DailyLabel": tr("HUD_DAILY"),
 		"%GlimmerLabel": tr("HUD_GLIMMERS") % 1234567890,
 		"%NearMissLabel": tr("HUD_NEAR_MISS"),
 		"%ComboLabel": tr("HUD_COMBO") % 23,
@@ -378,7 +384,8 @@ func test_labels_warm_every_glyph_they_can_show() -> void:
 	shown["%SectorBanner"] += tr("HUD_FINALE")
 	_assert_warmed(shown)
 	TranslationServer.set_locale("tr")
-	shown["%BestLabel"] = tr("HUD_BEST") % 1234567890
+	shown["%BestLabel"] = tr("HUD_BEST") % 1234567890 + tr("HUD_DAILY_BEST") % 1234567890
+	shown["%DailyLabel"] = tr("HUD_DAILY")
 	shown["%NearMissLabel"] = tr("HUD_NEAR_MISS")
 	shown["%SectorBanner"] = tr("HUD_FINALE")
 	for index: int in range(1, sectors.count() + 1):

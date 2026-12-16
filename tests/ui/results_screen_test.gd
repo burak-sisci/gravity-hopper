@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 ## oranında ve iki dilde öğeler çakışmaz, düğmeler dokunulabilir, en kötü değerlerle metinler
 ## sığar ve en kötü zeminde (karartmanın arkası beyaz) okunur. Gösterilen kazanç cüzdana girenle
 ## aynıdır; Dirilt yalnızca hak varken görünür ve turu sürdürür. Ölçüler ui_acceptance.gd'de.
+## Günlük meydan okuma (M7-03): üçüncü kip; "GÜNLÜK MEYDAN OKUMA", günün en iyisi ve seri görünür,
+## normal rekor satırı karışmaz; normal kipte günlük yazılar gizli kalır.
 
 const UI: GDScript = preload("res://tests/ui/ui_acceptance.gd")
 const SCREEN_SCENE: PackedScene = preload("res://scenes/ui/results_screen.tscn")
@@ -12,6 +14,18 @@ const WORST_GLIMMERS: int = 999999
 ## Görünür yaprak öğe sayısı: sonuç (yükseklik, rekor, kazanç, döküm, 3 düğme) ve teklif.
 const RESULT_ITEMS: int = 7
 const OFFER_ITEMS: int = 4
+## Günlük kip: sonuç öğeleri + "GÜNLÜK MEYDAN OKUMA" ve seri yazıları.
+const DAILY_ITEMS: int = 9
+## Sığması gereken en kötü seri (yıllarca kesintisiz) ve günlük sonuç.
+const WORST_STREAK: int = 9999
+## Ekranın doldurulduğu kipler (_fill_worst).
+const MODE_RESULT: int = 0
+const MODE_NEW_RECORD: int = 1
+const MODE_OFFER: int = 2
+const MODE_DAILY: int = 3
+const MODE_DAILY_NEW_BEST: int = 4
+const MODES: Array[int] = [MODE_RESULT, MODE_NEW_RECORD, MODE_OFFER, MODE_DAILY,
+		MODE_DAILY_NEW_BEST]
 
 var _revived: int = 0
 var _retries: int = 0
@@ -44,16 +58,21 @@ func test_layout_holds_on_every_aspect_language_and_mode() -> void:
 		for aspect: float in UI.ASPECTS:
 			for locale: String in UI.LOCALES:
 				TranslationServer.set_locale(locale)
-				for offer: bool in [false, true]:
+				for mode: int in MODES:
 					var screen: ResultsScreen = await _open(aspect, profile)
-					_fill_worst(offer)
+					_fill_worst(mode)
 					await get_tree().process_frame
 					var items: Array[Control] = UI.leaves(screen)
-					assert_int(items.size()).is_equal(OFFER_ITEMS if offer else RESULT_ITEMS)
+					var expected: int = RESULT_ITEMS
+					if mode == MODE_OFFER:
+						expected = OFFER_ITEMS
+					elif mode >= MODE_DAILY:
+						expected = DAILY_ITEMS
+					assert_int(items.size()).is_equal(expected)
 					var problems: Array[String] = UI.profile_problems(items, screen,
 								profile)
-					assert_array(problems).override_failure_message("profil %d %s %.3f teklif=%s: %s" % [
-						profile, locale, aspect, offer, problems]).is_empty()
+					assert_array(problems).override_failure_message("profil %d %s %.3f kip %d: %s" % [
+						profile, locale, aspect, mode, problems]).is_empty()
 					screen.get_parent().queue_free()
 
 
@@ -62,9 +81,9 @@ func test_layout_holds_on_every_aspect_language_and_mode() -> void:
 func test_texts_fit_in_both_languages() -> void:
 	for locale: String in UI.LOCALES:
 		TranslationServer.set_locale(locale)
-		for mode: int in 3:
+		for mode: int in MODES:
 			var screen: ResultsScreen = await _open(UI.ASPECTS[0])
-			_fill_worst(mode == 2, mode == 1)
+			_fill_worst(mode)
 			await get_tree().process_frame
 			var column: Control = screen.get_node("Content/Column") as Control
 			var room: float = column.offset_right - column.offset_left
@@ -84,8 +103,8 @@ func test_text_contrast_over_the_worst_background() -> void:
 	var overlay: Color = (screen.get_node("%Overlay") as ColorRect).color
 	var ground: Color = Color.WHITE.blend(overlay)
 	assert_array(UI.button_contrast_problems(ground)).is_empty()
-	for mode: int in 3:
-		_fill_worst(mode == 2, mode == 1)
+	for mode: int in MODES:
+		_fill_worst(mode)
 		for item: Control in UI.leaves(screen):
 			if item is Label:
 				var problems: Array[String] = UI.label_contrast_problems(item as Label, ground)
@@ -167,6 +186,44 @@ func test_revive_shows_only_with_a_right_and_continues_the_run() -> void:
 	screen.get_parent().queue_free()
 
 
+## Günlük kip (M7-03): "GÜNLÜK MEYDAN OKUMA" başlığı, günün en iyisi ve seri iki dilde gösterilir;
+## normal rekor satırı ("rekora X m") karışmaz. Normal sonuçta ve diriliş teklifinde bu yazılar
+## gizli; günlükten sonra normal sonuç yine normal. Gösterilen sayılar sonuçtakiyle aynı.
+func test_daily_mode_shows_title_best_and_streak() -> void:
+	var screen: ResultsScreen = await _open(UI.ASPECTS[0])
+	var title: Label = screen.get_node("%DailyLabel") as Label
+	var streak: Label = screen.get_node("%StreakLabel") as Label
+	var record: NeonLabel = screen.get_node("%RecordLabel") as NeonLabel
+	_emit_daily(120, 120, 3, true)
+	assert_bool(title.visible and streak.visible).is_true()
+	assert_str(title.text).is_equal(tr("RESULTS_DAILY"))
+	assert_str(record.text).is_equal(tr("RESULTS_DAILY_NEW_BEST"))
+	assert_int(record.tone).is_equal(GameTypes.NeonTone.RECORD)
+	assert_array(_numbers(streak.text)).is_equal([3])
+	_emit_daily(80, 120, 3, false)
+	assert_array(_numbers(record.text)).is_equal([120])
+	assert_str(record.text).is_equal(tr("RESULTS_DAILY_BEST") % 120)
+	assert_int(record.tone).is_not_equal(GameTypes.NeonTone.RECORD)
+	assert_str(record.text).is_not_equal(tr("RESULTS_TO_RECORD") % 0)
+	TranslationServer.set_locale("tr")
+	assert_str(tr("RESULTS_DAILY")).is_equal("GÜNLÜK MEYDAN OKUMA")
+	assert_str(tr("RESULTS_DAILY_BEST") % 120).is_equal("BUGÜN EN İYİ 120 m")
+	assert_str(tr("RESULTS_DAILY_STREAK") % 7).is_equal("7 GÜNLÜK SERİ")
+	TranslationServer.set_locale("en")
+	assert_str(tr("RESULTS_DAILY_BEST") % 120).is_equal("TODAY'S BEST 120 m")
+	assert_str(tr("RESULTS_DAILY_STREAK") % 7).is_equal("7-DAY STREAK")
+	# Normal sonuç: günlük yazılar gizli, normal rekor satırı.
+	var result: RunResult = RunResult.new()
+	result.height_m = 10
+	result.best_height_m = 50
+	Events.run_ended.emit(result)
+	assert_bool(title.visible or streak.visible).is_false()
+	assert_array(_numbers(record.text)).is_equal([40])
+	Events.revive_offered.emit(5)
+	assert_bool(title.visible or streak.visible).is_false()
+	screen.get_parent().queue_free()
+
+
 ## İçerik ölümden SHOW_DELAY sonra belirir (o ana dek görünmez, dokunuş almaz), sonra tam opak.
 func test_content_appears_after_the_show_delay() -> void:
 	var screen: ResultsScreen = await _open(UI.ASPECTS[0])
@@ -198,18 +255,36 @@ func _open(aspect: float, profile: int = 0) -> ResultsScreen:
 	return screen
 
 
-## En kötü değerlerle doldurur: teklif kipi ya da sonuç kipi (yeni rekor ya da rekora uzak).
-func _fill_worst(offer: bool, new_record: bool = false) -> void:
-	if offer:
+## En kötü değerlerle doldurur: teklif kipi, sonuç kipi (yeni rekor ya da rekora uzak) ya da günlük
+## kip (günün yeni en iyisi ya da değil).
+func _fill_worst(mode: int) -> void:
+	if mode == MODE_OFFER:
 		Events.revive_offered.emit(WORST_HEIGHT)
 		return
+	var new_record: bool = mode == MODE_NEW_RECORD
 	var result: RunResult = RunResult.new()
+	if mode >= MODE_DAILY:
+		result.daily_date = "2026-12-15"
+		result.daily_best_m = WORST_HEIGHT
+		result.daily_streak = WORST_STREAK
+		result.daily_new_best = mode == MODE_DAILY_NEW_BEST
 	result.height_m = WORST_HEIGHT
 	result.glimmers = WORST_GLIMMERS
 	result.sector_bonus = WORST_GLIMMERS
 	result.earned = WORST_GLIMMERS
 	result.new_record = new_record
 	result.best_height_m = WORST_HEIGHT * 2
+	Events.run_ended.emit(result)
+
+
+## Günlük tur sonucu yayar (gerçek sonuç nesnesi).
+func _emit_daily(height_m: int, best_m: int, streak: int, new_best: bool) -> void:
+	var result: RunResult = RunResult.new()
+	result.height_m = height_m
+	result.daily_date = "2026-12-15"
+	result.daily_best_m = best_m
+	result.daily_streak = streak
+	result.daily_new_best = new_best
 	Events.run_ended.emit(result)
 
 

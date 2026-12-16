@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## Kozmetik iz kataloğu (M4-08, GDD §11, architecture.md §10): ilki varsayılan (herkeste açık,
 ## kayıttaki "trail_default"); 4–6 satın alınan iz 300–3000 Glimmer arasında, artan fiyatla;
-## başarım izleri (Büyük Depo, toplam 500 kıl payı) satılmaz. Renkler (geçişin ara tonları ve
+## başarım izleri (Büyük Depo, toplam 500 kıl payı, 7 gün üst üste günlük meydan okuma, M7-03)
+## satılmaz. Renkler (geçişin ara tonları ve
 ## parlama dahil) tehlike kırmızısından ve Glimmer yeşilinden uzak; adlar TR/EN çevrili.
 ## İzler birbirinden ve her sektörde varsayılan Neon izden gözle ayırt edilir (OKLab farkı,
 ## ADR-075): yeni iz ya da sektör eklenince renkler yine çakışmasın.
@@ -16,6 +17,7 @@ const GRADIENT_SAMPLES: int = 16
 const MIN_PRICE: int = 300
 const MAX_PRICE: int = 3000
 const NEAR_MISS_GOAL: int = 500
+const DAILY_STREAK_GOAL: int = 7
 ## İki iz arasında en az görünüş farkı (OKLab; gözün ayırdığı en küçük fark ~0.02). Kullanıcının
 ## "çok yakın" bulduğu eski Ayaz ~ Kuyruklu Yıldız 0.13, Altın ~ Kıl Payı 0.17 idi.
 const MIN_TRAIL_DIFFERENCE: float = 0.25
@@ -50,6 +52,9 @@ func test_purchases_and_achievements() -> void:
 			GameTypes.TrailUnlock.NEAR_MISSES:
 				achievements.append(def.unlock)
 				assert_int(def.goal).is_equal(NEAR_MISS_GOAL)
+			GameTypes.TrailUnlock.DAILY_STREAK:
+				achievements.append(def.unlock)
+				assert_int(def.goal).is_equal(DAILY_STREAK_GOAL)
 			GameTypes.TrailUnlock.GREAT_STORAGE:
 				achievements.append(def.unlock)
 		if def.unlock != GameTypes.TrailUnlock.PURCHASE:
@@ -62,6 +67,7 @@ func test_purchases_and_achievements() -> void:
 	assert_array(prices).is_equal(sorted)
 	assert_array(achievements).contains_exactly_in_any_order([
 		GameTypes.TrailUnlock.NEAR_MISSES, GameTypes.TrailUnlock.GREAT_STORAGE,
+		GameTypes.TrailUnlock.DAILY_STREAK,
 	])
 
 
@@ -149,9 +155,12 @@ func test_names_are_translated() -> void:
 						"%s (%s) çevrilmemiş" % [key, lang]).is_not_equal(key)
 		var achievement: bool = def.unlock in [
 			GameTypes.TrailUnlock.NEAR_MISSES, GameTypes.TrailUnlock.GREAT_STORAGE,
+			GameTypes.TrailUnlock.DAILY_STREAK,
 		]
 		assert_bool(def.desc_key.is_empty()).is_equal(not achievement)
 	TranslationServer.set_locale("tr")
+	assert_str(tr("TRAIL_DAILY_STREAK_DESC") % DAILY_STREAK_GOAL).is_equal(
+			"7 gün üst üste günlük meydan okuma.")
 	assert_str(tr("TRAIL_GOLD")).is_equal("ALTIN")
 	assert_str(tr("TRAIL_CLOSE_CALL_DESC") % NEAR_MISS_GOAL).is_equal("Toplam 500 kıl payı yap.")
 	TranslationServer.set_locale("en")

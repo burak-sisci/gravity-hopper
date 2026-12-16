@@ -13,7 +13,7 @@ param(
 $root = Split-Path -Parent $PSScriptRoot
 $adb = Join-Path $env:LOCALAPPDATA "Android\Sdk\platform-tools\adb.exe"
 $apk = Join-Path $root "builds\android\gravity-hopper-debug.apk"
-$package = "com.gravityhopper.dev"
+$package = "com.besstudio.gravityhopper"
 
 # 0) adb sunucusunu borudan bağımsız başlat. Sunucu kapalıyken ilk adb komutu onu bu betiğin
 #    çıktı borusunu miras alarak başlatır; sunucu boruyu kapatmadığı için betiği boruya bağlayan
@@ -32,7 +32,10 @@ if (-not $devices) {
 
 # 2) Dışa aktar
 New-Item -ItemType Directory -Force -Path (Split-Path $apk) | Out-Null
-$export = & $Godot --headless --path $root --export-debug "Android" $apk 2>&1 | ForEach-Object { "$_" }
+# Gradle yapısı (ADR-119) android/build şablonunu ister; depoda yoktur (.gitignore), yoksa kurulur.
+$template = @()
+if (-not (Test-Path (Join-Path $root "android\build\build.gradle"))) { $template = @("--install-android-build-template") }
+$export = & $Godot --headless --path $root @template --export-debug "Android" $apk 2>&1 | ForEach-Object { "$_" }
 if ($LASTEXITCODE -ne 0) {
 	Write-Output "DIŞA AKTARMA BAŞARISIZ:"; $export | Where-Object { $_ -match "ERROR" }
 	exit 1
