@@ -28,20 +28,6 @@
       "added": "2026-12-16",
       "reason": "Gözden geçir (varsayımlar, ADR-123): (1) Günlük turda Glimmer, istatistik ve başarımlar normal tur gibi işler; sınırsız denemeyle her denemede kazanılır (yükseltmesiz olduğu için normal turdan az). (2) Biten her günlük tur seriyi sayar (0 m ve duraklatıp çıkılan dahil). (3) HUD'da günlük turda kalıcı rekor yerine günün en iyisi görünür; seri yalnızca sonuç ekranında. (4) Menüdeki Günlük düğmesinde seri ya da günün en iyisi yazmıyor. (5) Saat geri alınırsa geri alınmış gün yeni doğru sayılır, seri 1'den başlar. (6) Günlük Seri izi beyaz → misket limonu.",
       "resume": "Uygun değilse ilgili kural değişir; testler hazır."
-    },
-    {
-      "task": "M6-13",
-      "owner": "user",
-      "added": "2026-12-15",
-      "reason": "Telefon ölçümü ve his (ADR-117). Kullanıcı isteğiyle ölçüm emülatörde yapıldı (gh_low720: ek bekleme +5,29 / +5,58 sn ≤ 6,08). Redmi'de yapılacak: (1) tools/phone_startup.py ile taban (önceki yapı) ve yeni yapı sırayla 5'er soğuk açılış, ek süre ≤ 6,08 sn; (2) tools/phone_launch.py ile beyaz kare yok; (3) hareketin, sürenin, 'Studio' yazısının inceliği ve solmaların hissi. Bilinen sapmalar: yazıda bulanıklık yok, köşeler gönye, parlama yuvarlak kırpmasız.",
-      "resume": "Önce telefondaki kayıt yedeklenir (run-as cat files/savegame_debug.json), deploy.ps1, sonra python tools/phone_startup.py --runs 5. Taban için 4b221a8'den ARM APK'si gerekir."
-    },
-    {
-      "task": "M6-06",
-      "owner": "user",
-      "added": "2026-11-30",
-      "reason": "Telefonda bak (D-16 B ile kapandı, ADR-119): ikon 2026-12-15'te kullanıcının tasarımıyla değişti (ADR-118). 2026-12-16 Redmi'ye yeni paketle yüklendi; beyaz kare 0/5 tur (en yüksek beyaz payı 0,041, zemin 0,42–0,84 sn); kayıt eski paketten taşındı (3 dosya bayt bayt aynı, günlükte glimmers=5805 best=8990).",
-      "resume": "Kullanıcı ana ekranda ikona bakar (mercan halka, temalı ikon). Açılış ekranında ikon kaldırıldı (kullanıcı kararı, ADR-124); kullanıcı ilk açılışta yalnızca stüdyo girişinin göründüğüne bakar. Eski com.gravityhopper.dev uygulamasını kullanıcı siler."
     }
   ],
 
@@ -272,7 +258,7 @@
   "last_session": {
     "date": "2026-12-16",
     "summary_2026_12_16": "Standart mesai (devam). Kullanıcı M6-07 (Play Console) ve M6-08'i (tanıdık testi) bitirdi; D-16 = B. M7-01: Gradle açıldı (ADR-119); Godot temayı dışa aktarmada yeniden yazıyor, açılış zemini #050a1a (APK kaynağında doğrulandı). Emülatör gh_api36 (Android 16, açık tema): yeni yapı 0/5 turda beyaz; eski yapı aynı koşulda 16 beyaz kare (≈ 2,3 sn). M6-06 kapandı (telefonda bakış kuyrukta). Yayın Gradle APK'sı cihaz başına 39,24 MB (tahmin 39,40); size_report saklanan (sıkıştırılmamış) .so'ları deflate ile sayıyor. Kullanıcı kararları: üç eklenti onaylı (ADR-120), paket adı şimdi com.besstudio.gravityhopper (ADR-121), Türkiye için kendi onay ekranımız (ADR-122).",
-    "decisions_2026_12_16": "Kullanıcı M6-09'u tamamladı ve standard_queue'daki gözden geçirmeleri yanıtladı: M6-12 bantlar ve 'yoldaki Glimmer' onaylı; M6-05 pil ölçümü gereksiz (onaylandı); M6-11 sessiz kalite düşüşü uygun; M6-10 takılmanın nedeni dışarıda, oyunda değişiklik yok; M6-03 sektör giriş dalgası (11,7–12,9 ms) kabul; müzik 156 kbps, menü sesleri (M5-10), müzik–vuruş toleransı (M5-06) onaylı; M6-01 çentik payı, M5-04 iz kuşanma, M5 akışı, M4-16 fiyat toplamı, M4-14 profil, M5-02 notu, M5-07 tanıtım onaylı; M5-08 titreşim sistem dokunma geri bildirimine bağlı kalır. Telefonda denenecek: M6-13 stüdyo girişi, M6-06 ikon. Yeni kural: kullanıcının okuduğu her şey Türkçe.",
+    "decisions_2026_12_16": "Kullanıcı M6-09'u tamamladı ve standard_queue'daki gözden geçirmeleri yanıtladı: M6-12 bantlar ve 'yoldaki Glimmer' onaylı; M6-05 pil ölçümü gereksiz (onaylandı); M6-11 sessiz kalite düşüşü uygun; M6-10 takılmanın nedeni dışarıda, oyunda değişiklik yok; M6-03 sektör giriş dalgası (11,7–12,9 ms) kabul; müzik 156 kbps, menü sesleri (M5-10), müzik–vuruş toleransı (M5-06) onaylı; M6-01 çentik payı, M5-04 iz kuşanma, M5 akışı, M4-16 fiyat toplamı, M4-14 profil, M5-02 notu, M5-07 tanıtım onaylı; M5-08 titreşim sistem dokunma geri bildirimine bağlı kalır. Telefonda denenecek: M6-13 stüdyo girişi, M6-06 ikon. Yeni kural: kullanıcının okuduğu her şey Türkçe. Telefonda onaylandı: ilk açılışta sistem ikonu görünmeden doğrudan stüdyo girişi geliyor (M6-13, ADR-124); uygulama ikonu ana ekranda iyi (M6-06); iki kuyruk satırı kapandı.",
     "date_previous_2": "2026-12-15",
     "summary_2026_12_15_icon": "M6-06 ikonu kullanıcının tasarımıyla değişti (ADR-118): SonIcon.dc.html (çizim kalınlığı) branding/icon/*.svg'ye aktarıldı; aktarım farkı OKLab ΔE en çok 0,0085. Testler: zemin yalnızca tek renk; kontrast katman katman (daire ↔ zemin en düşük 3,13; çizgiler ↔ daire %5'lik 3,95, ince kenar pikselleri 2,87); güvenli alana 1 piksel köşegen payı (33,3 / 33,4); tek renkli = çizgiler. Bekçi: 5 saatlik limitte kalan < %20 olunca pencere başına bir kez uyarır (~/.claude/hooks/usage_guard.js, 15 dk aralık). Emülatörde denendi (gh_low720, Android 11): APK katmanları kaynakla piksel piksel aynı, ekrandaki ikon beklenen çizimle ortanca ΔE 0,012, mercan halka görünür, ikon oyunu açıyor; bağımsız doğrulayıcı 7/7 doğruladı. Telefonda ve temalı ikonda (Android 13+) denenmedi.",
     "summary_2026_12_15": "Standart mesai. M6-13 bitti (ADR-117): kullanıcının CSS açılış animasyonu Godot'a taşındı (StudioIntro, CssKeyframes, StudioLogo, Unbounded kesitleri), %93'te (5,58 sn) devir, dokunuşla 0,25 sn'de geçiş, arka plandan dönüşte yok; emülatörde ek bekleme +5,29 / +5,58 sn. Telefon ölçümü kullanıcı isteğiyle sona bırakıldı (standard_queue). Sıradaki: kullanıcının yeni ikon tasarımı (M6-06).",
