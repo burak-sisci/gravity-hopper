@@ -5,8 +5,8 @@ indirdiği boyut ≈ APK'nın sıkıştırılmış toplamı − öbür mimariler
 
 İki kullanım:
   python -I tools/size_report.py
-      Tahmin (dışa aktarmadan, her denetimde), en büyük mimari için (armeabi-v7a: 32 bit,
-      zayıf telefonlar): ölçülmüş motor payı (ENGINE_MB: Godot kitaplığı, Java kodu, Android
+      Tahmin (dışa aktarmadan, her denetimde), tek mimari için (arm64-v8a; 32 bit
+      2026-12-16'da bırakıldı, ADR-125): ölçülmüş motor payı (ENGINE_MB: Godot kitaplığı, Java kodu, Android
       kaynakları; yayın şablonu) + oyunun verisi (assets/ altındaki dosyalar; müzik zaten
       sıkıştırılmış) + kod, sahne ve veri dosyaları (DATA_OVERHEAD_MB). Sınır TARGET_MB.
   python -I tools/size_report.py --apk <yayın.apk>
@@ -21,10 +21,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET_MB = 40.0
-## Yayın yapısında oyunun verisi dışındaki her şey, armeabi-v7a cihaz (2026-11-21, Godot 4.7.2
-## yayın şablonu, M6-03 ölçümü; sıkıştırılmış): libgodot_android.so 25,51 + libc++_shared.so
-## 0,40 + Java kodu, kaynaklar ve imza 2,10 MB. arm64 cihazda 26,58 MB.
-ENGINE_MB = 28.01
+## Yayın yapısında oyunun verisi dışındaki her şey, arm64-v8a cihaz (sıkıştırılmış; 32 bit 2026-12-16'da
+## bırakıldı, ADR-125): Godot 4.7.2 motoru + M7 eklentileri (AdMob, Play Games, Share; Google SDK'ları)
+## + R8 ile ayıklanmış Java kodu (tools/android_template.py). Ölçüm: cihaz 38,98 MB − veri 11,04 −
+## kod/sahne 0,35. (Eklentisiz armeabi-v7a payı 28,01; eklentiler R8'siz +4,56, R8 ile +1,02.)
+ENGINE_MB = 27.59
 ## Kod, sahne, çeviri ve veri dosyalarının dışa aktarılmış payı (MB; ölçüldü: APK'daki assets/
 ## 11,34, assets/ klasörü 11,03).
 DATA_OVERHEAD_MB = 0.35

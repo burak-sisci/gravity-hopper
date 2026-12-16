@@ -35,6 +35,14 @@ New-Item -ItemType Directory -Force -Path (Split-Path $apk) | Out-Null
 # Gradle yapısı (ADR-119) android/build şablonunu ister; depoda yoktur (.gitignore), yoksa kurulur.
 $template = @()
 if (-not (Test-Path (Join-Path $root "android\build\build.gradle"))) { $template = @("--install-android-build-template") }
+# Gradle arka plan süreci (daemon) Godot'nun çıktı borusunu açık tutar; Godot dışa aktarma bitse de
+# kapanmaz (2026-12-16'da iki kez asılı kaldı). Daemon'suz derleme her seferinde kapanır.
+$env:GRADLE_OPTS = "-Dorg.gradle.daemon=false"
+# Şablon yeni kurulduysa projenin yamasını (R8) uygula; kuruluysa yalnızca doğrular.
+if ($template.Count -eq 0) {
+	& (Join-Path $env:LOCALAPPDATA "gravity-hopper\venv\Scripts\python.exe") -I (Join-Path $root "tools\android_template.py")
+	if ($LASTEXITCODE -ne 0) { Write-Host "ŞABLON YAMASI BAŞARISIZ"; exit 1 }
+}
 $export = & $Godot --headless --path $root @template --export-debug "Android" $apk 2>&1 | ForEach-Object { "$_" }
 if ($LASTEXITCODE -ne 0) {
 	Write-Output "DIŞA AKTARMA BAŞARISIZ:"; $export | Where-Object { $_ -match "ERROR" }

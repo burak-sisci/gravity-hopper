@@ -9,6 +9,9 @@
 | Bileşen | Sürüm | Lisans | Not |
 | --- | --- | --- | --- |
 | Godot Engine | 4.7.2 | MIT | Godot ve içerdiği üçüncü taraf bileşenlerin lisans metni oyun içindeki "Hakkında" ekranında gösteriliyor (M5-09: `Engine.get_license_text()`, `get_copyright_info()`, `get_license_info()`). Bu dosyadaki oyuna giren her satır `data/credits/credits.tres`'te de olmalı; test eşler |
+| godot-play-game-services ([godot-sdk-integrations/godot-play-game-services](https://github.com/godot-sdk-integrations/godot-play-game-services)), © 2023 Jacob Ibáñez Sánchez | 3.4.0 (sürüm zip'i `addons.zip`) | MIT (`addons/GodotPlayGameServices/LICENSE`) | Play Games girişi, liderlik tablosu, başarımlar (M7-02, ADR-120). Google'ın `play-services-games-v2` kütüphanesi Gradle'da iner; Google şartlarına tabidir |
+| godot-admob ([godot-mobile-plugins/godot-admob](https://github.com/godot-mobile-plugins/godot-admob)), © 2024-present Cengiz (cengiz-pz) | 7.0 (sürüm zip'i `admob.zip`) | MIT (`addons/AdmobPlugin/LICENSE`) | Ödüllü reklam ve UMP onayı (M7-05, M7-06, ADR-120). Depoda yalnızca Google'ın test kimlikleri (`android_export.cfg`). Google Mobile Ads SDK Gradle'da iner; Google şartlarına tabidir |
+| godot-share ([godot-mobile-plugins/godot-share](https://github.com/godot-mobile-plugins/godot-share)), © 2024-present Cengiz (cengiz-pz); ortak `GMPShared` (`GmpLogger.gd`, `SpmDependency.gd`), © 2026-present Godot Mobile Plugins | 6.0 (sürüm zip'i `share.zip`) | MIT (`addons/SharePlugin/LICENSE`, `addons/GMPShared/LICENSE`) | Paylaşım kartı (M7-04, ADR-120). **Yerel değişiklik:** `SharePlugin.gd` gelen paylaşım etkinliğini (`ShareTargetActivity`) manifeste eklemez. `GMPShared/menu` alınmadı |
 
 ## Görseller
 

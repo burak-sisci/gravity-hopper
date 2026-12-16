@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CreditsCatalog" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="CreditsCatalog" load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/credits_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://scripts/data/credit_entry.gd" id="2_entry"]
@@ -157,6 +157,27 @@ title = "CREDITS_STUDIO_LOGO"
 author = "BEŞ Studio"
 license = "ABOUT_STUDIO_WORK"
 
+[sub_resource type="Resource" id="Entry_22"]
+script = ExtResource("2_entry")
+credits_row = "godot-play-game-services ([godot-sdk-integrations/godot-play-game-services](https://github.com/godot-sdk-integrations/godot-play-game-services)), © 2023 Jacob Ibáñez Sánchez"
+title = "godot-play-game-services 3.4.0"
+author = "Jacob Ibáñez Sánchez"
+license = "MIT"
+
+[sub_resource type="Resource" id="Entry_23"]
+script = ExtResource("2_entry")
+credits_row = "godot-admob ([godot-mobile-plugins/godot-admob](https://github.com/godot-mobile-plugins/godot-admob)), © 2024-present Cengiz (cengiz-pz)"
+title = "godot-admob 7.0"
+author = "Cengiz (cengiz-pz)"
+license = "MIT"
+
+[sub_resource type="Resource" id="Entry_24"]
+script = ExtResource("2_entry")
+credits_row = "godot-share ([godot-mobile-plugins/godot-share](https://github.com/godot-mobile-plugins/godot-share)), © 2024-present Cengiz (cengiz-pz); ortak `GMPShared` (`GmpLogger.gd`, `SpmDependency.gd`), © 2026-present Godot Mobile Plugins"
+title = "godot-share 6.0"
+author = "Cengiz (cengiz-pz)"
+license = "MIT"
+
 [resource]
 script = ExtResource("1_catalog")
-entries = Array[ExtResource("2_entry")]([SubResource("Entry_00"), SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_18"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_13"), SubResource("Entry_14"), SubResource("Entry_15"), SubResource("Entry_16"), SubResource("Entry_19"), SubResource("Entry_21"), SubResource("Entry_17"), SubResource("Entry_20")])
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_00"), SubResource("Entry_22"), SubResource("Entry_23"), SubResource("Entry_24"), SubResource("Entry_01"), SubResource("Entry_02"), SubResource("Entry_03"), SubResource("Entry_18"), SubResource("Entry_04"), SubResource("Entry_05"), SubResource("Entry_06"), SubResource("Entry_07"), SubResource("Entry_08"), SubResource("Entry_09"), SubResource("Entry_10"), SubResource("Entry_11"), SubResource("Entry_12"), SubResource("Entry_13"), SubResource("Entry_14"), SubResource("Entry_15"), SubResource("Entry_16"), SubResource("Entry_19"), SubResource("Entry_21"), SubResource("Entry_17"), SubResource("Entry_20")])
