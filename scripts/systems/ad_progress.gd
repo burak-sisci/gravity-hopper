@@ -33,6 +33,16 @@ func record_run(earned: int, keep: int) -> void:
 		list.pop_front()
 
 
+## Liste boşsa (M7-05'ten önceki kayıt) tek bir başlangıç değeriyle doldurur: oyuncunun bütün
+## turlarının ortalama kazancı. Yoksa güncellemeden sonraki ilk turlara kadar seri tabanı en düşükte
+## (2) kalırdı (Redmi'de 2026-12-18'de görüldü). Tur yoksa ya da liste doluysa bir şey yapmaz.
+func seed_if_empty(total_earned: int, runs: int) -> void:
+	var list: Array = _data["recent_earned"]
+	if not list.is_empty() or runs <= 0 or total_earned <= 0:
+		return
+	list.append(roundi(float(total_earned) / float(runs)))
+
+
 ## Bugün (UTC) izlenen seri reklamı sayısı; gün değişmişse 0.
 func streak_ads_today() -> int:
 	return int(_data["streak_count"]) \

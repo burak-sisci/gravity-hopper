@@ -69,6 +69,8 @@ func reload() -> void:
 	start_sector = clampi(int(_data["start_sector"]), 1, highest_sector)
 	daily = DailyProgress.new(_data["daily"])
 	ads = AdProgress.new(_data["ads"])
+	var stats: Dictionary = _data["stats"]
+	ads.seed_if_empty(int(stats["glimmers_earned"]), int(stats["runs"]))
 	ftue_done = bool(_data["ftue_done"]) or int((_data["stats"] as Dictionary)["runs"]) > 0
 	_dirty = false
 	_log("loaded glimmers=%d best=%d sector=%d start=%d ftue_done=%s" % [

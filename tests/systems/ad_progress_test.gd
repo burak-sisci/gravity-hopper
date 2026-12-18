@@ -65,3 +65,17 @@ func test_corrupt_values_are_dropped() -> void:
 
 func _blank() -> Dictionary:
 	return {"recent_earned": [], "streak_day": "", "streak_count": 0}
+
+
+func test_old_save_seeds_history_with_lifetime_average() -> void:
+	# M7-05 öncesi kayıt: liste boş ama turlar var → ortalama tek değer olarak girer.
+	var data: Dictionary = {"recent_earned": [], "streak_day": "", "streak_count": 0}
+	var progress: AdProgress = AdProgress.new(data)
+	progress.seed_if_empty(5000, 40)
+	assert_array(progress.recent_earned(5)).is_equal([125])
+	# Doluysa dokunmaz; tur yoksa eklemez.
+	progress.seed_if_empty(9000, 10)
+	assert_array(progress.recent_earned(5)).is_equal([125])
+	var fresh: AdProgress = AdProgress.new({"recent_earned": [], "streak_day": "", "streak_count": 0})
+	fresh.seed_if_empty(0, 0)
+	assert_array(fresh.recent_earned(5)).is_empty()
