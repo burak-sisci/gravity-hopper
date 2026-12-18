@@ -289,6 +289,32 @@ func _connect_event_log() -> void:
 		_log_event("revive_offered height=%d" % height_m))
 	Events.app_state_changed.connect(func(state: GameTypes.AppState) -> void:
 		_log_event("app_state_changed state=%s" % GameTypes.AppState.keys()[state]))
+	# Reklamlar (M7-05): telefondaki denemeler (diriliş, ×2, seri, ses kısma) günlükten doğrulanır.
+	Events.ad_revive_offered.connect(func(height_m: int) -> void:
+		_log_event("ad_revive_offered height=%d" % height_m))
+	Events.ad_revive_requested.connect(_log_event.bind("ad_revive_requested"))
+	Events.ad_double_requested.connect(_log_event.bind("ad_double_requested"))
+	Events.ad_streak_screen_requested.connect(_log_event.bind("ad_streak_screen_requested"))
+	Events.ad_streak_watch_requested.connect(_log_event.bind("ad_streak_watch_requested"))
+	Events.ad_streak_screen_closed.connect(_log_event.bind("ad_streak_screen_closed"))
+	Events.ad_availability_changed.connect(func(available: bool) -> void:
+		_log_event("ad_availability_changed available=%s" % available))
+	Events.ad_started.connect(func(purpose: GameTypes.AdPurpose) -> void:
+		_log_event("ad_started purpose=%s" % GameTypes.AdPurpose.keys()[purpose]))
+	Events.ad_finished.connect(func(purpose: GameTypes.AdPurpose,
+			outcome: GameTypes.AdOutcome) -> void:
+		_log_event("ad_finished purpose=%s outcome=%s" % [
+			GameTypes.AdPurpose.keys()[purpose], GameTypes.AdOutcome.keys()[outcome],
+		]))
+	Events.earnings_doubled.connect(func(extra: int) -> void:
+		_log_event("earnings_doubled extra=%d" % extra))
+	Events.ad_streak_rewarded.connect(func(amount: int) -> void:
+		_log_event("ad_streak_rewarded amount=%d" % amount))
+	Events.ad_streak_changed.connect(func(next_step: int, next_reward: int,
+			ads_left: int) -> void:
+		_log_event("ad_streak_changed step=%d next=%d left=%d" % [
+			next_step, next_reward, ads_left,
+		]))
 	# Stüdyo girişi (M6-13) ve menünün ilk karesi: telefonda açılıştan ilk oynanabilir kareye süre.
 	Events.studio_intro_started.connect(_log_event.bind("studio_intro_started"))
 	Events.studio_intro_finished.connect(func(skipped: bool) -> void:

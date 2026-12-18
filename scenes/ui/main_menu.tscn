@@ -102,11 +102,24 @@ text = "MENU_PLAY"
 script = ExtResource("4_neon_button")
 font_size = 84
 
-[node name="DailyButton" type="Button" parent="Column"]
+[node name="DailyRow" type="HBoxContainer" parent="Column"]
+theme_override_constants/separation = 24
+
+[node name="DailyButton" type="Button" parent="Column/DailyRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(880, 150)
+custom_minimum_size = Vector2(428, 150)
+size_flags_horizontal = 3
 text = "MENU_DAILY"
 script = ExtResource("4_neon_button")
+
+[node name="AdStreakButton" type="Button" parent="Column/DailyRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(428, 150)
+size_flags_horizontal = 3
+text = "MENU_REWARDS"
+script = ExtResource("4_neon_button")
+accent = Color(0.35, 1, 0.5, 1)
 
 [node name="PlayGap" type="Control" parent="Column"]
 custom_minimum_size = Vector2(0, 20)

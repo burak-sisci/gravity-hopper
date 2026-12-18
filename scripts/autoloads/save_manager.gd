@@ -62,6 +62,10 @@ func default_data() -> Dictionary[String, Variant]:
 		# günlük turun en son bitirildiği gün, streak_days = o güne dek ardışık gün sayısı. Eski
 		# kayıtta eksik alanlar buradan tamamlanır (sürüm artmaz).
 		"daily": {"last_date": "", "best_height_m": 0, "streak_days": 0, "streak_date": ""},
+		# Reklamlar (M7-05): recent_earned = son biten turların kazancı (en yeni sonda), reklam serisi
+		# tabanı için; streak_day + streak_count = o UTC günde izlenen seri reklamı (günde en çok
+		# TuningConfig.ad_streak_daily_limit). Eski kayıtta eksik alanlar buradan tamamlanır.
+		"ads": {"recent_earned": [], "streak_day": "", "streak_count": 0},
 		"ftue_done": false,
 	}
 

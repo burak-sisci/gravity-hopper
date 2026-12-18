@@ -103,6 +103,14 @@ script = ExtResource("2_neon_label")
 tone = 3
 font_size = 36
 
+[node name="DoubleButton" type="Button" parent="Content/Column"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(880, 150)
+text = "RESULTS_AD_DOUBLE"
+script = ExtResource("3_neon_button")
+accent = Color(0.35, 1, 0.5, 1)
+
 [node name="ButtonGap" type="Control" parent="Content/Column"]
 custom_minimum_size = Vector2(0, 40)
 mouse_filter = 2
@@ -121,6 +129,15 @@ text = "RESULTS_REVIVE"
 script = ExtResource("3_neon_button")
 accent = Color(0.35, 1, 0.5, 1)
 font_size = 84
+
+[node name="AdReviveButton" type="Button" parent="Content/Column"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(880, 200)
+text = "RESULTS_AD_REVIVE"
+script = ExtResource("3_neon_button")
+accent = Color(0.35, 1, 0.5, 1)
+font_size = 72
 
 [node name="UpgradesButton" type="Button" parent="Content/Column"]
 unique_name_in_owner = true

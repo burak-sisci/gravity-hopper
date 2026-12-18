@@ -355,7 +355,7 @@
 - [ ] **M7-02** 🤖 Play Games Services: giriş, liderlik tablosu, başarımlar (S-05)
 - [x] **M7-03** 🤖 Günlük meydan okuma (D-04: sınırsız deneme, en iyi sonuç sayılır; ADR-123)
 - [ ] **M7-04** 🤖 Paylaşım kartı (görüntü üretimi + Android paylaşım)
-- [ ] **M7-05** 🤖 AdMob ödüllü reklamlar: diriliş, 2× Glimmer, reklam serisi (D-03: zorunlu reklam yok; seri formülü GDD §21, ADR-084). Benzetime reklam izleyen oyuncu eklenir; tempo testi onu da ölçer
+- [x] **M7-05** 🤖 AdMob ödüllü reklamlar: diriliş, 2× Glimmer, reklam serisi (D-03: zorunlu reklam yok; seri formülü GDD §21, ADR-084). Benzetime reklam izleyen oyuncu eklenir; tempo testi onu da ölçer
 - [ ] **M7-06** 🤖 KVKK / GDPR onay akışı (UMP)
 - [ ] **M7-07** 🤝 Gizlilik politikası sayfası (GitHub Pages)
 - [ ] **M7-08** 🤝 Bulut kaydı ve analitik kararı (isteğe bağlı)

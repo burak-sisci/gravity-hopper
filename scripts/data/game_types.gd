@@ -77,3 +77,26 @@ enum TrailUnlock {
 	NEAR_MISSES, ## Başarım: toplam kıl payı sayısı TrailDef.goal'a ulaşır
 	DAILY_STREAK, ## Başarım: günlük meydan okumada TrailDef.goal gün üst üste (M7-03)
 }
+
+## Ödüllü reklamın ne için izlendiği (M7-05, GDD §21). Reklamı isteyen ekran ve ödülü veren sistem
+## bunu paylaşır.
+enum AdPurpose {
+	REVIVE, ## Ölümde reklamla diriliş (tur başına 1)
+	DOUBLE, ## Tur sonu kazancı ×2 (tur başına 1)
+	STREAK, ## Reklam serisi ekranı (günde en çok 10)
+}
+
+## Ödüllü reklamın sonucu (M7-05). Yalnızca REWARDED ödül verir.
+enum AdOutcome {
+	REWARDED, ## Oyuncu ödülü kazandı
+	CLOSED_EARLY, ## Reklam ödülden önce kapatıldı
+	NO_FILL, ## Gösterilecek hazır reklam yoktu (reklam ağı dolduramadı)
+	ERROR, ## Reklam gösterilirken hata oldu
+}
+
+## Reklam isteklerinin onay kapısı (M7-05; M7-06 kapıyı onay akışına bağlar).
+enum AdConsent {
+	NON_PERSONALIZED, ## Kapı açık, kişiselleştirilmemiş istek (M7-06'ya dek varsayılan)
+	PERSONALIZED, ## Kapı açık, oyuncu kişiselleştirmeyi kabul etti
+	BLOCKED, ## Kapı kapalı: onay çözülene dek istek yapılmaz, reklam hazır sayılmaz
+}

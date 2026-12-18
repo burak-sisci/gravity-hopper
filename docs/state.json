@@ -7,21 +7,27 @@
 
   "current": {
     "milestone": "M7",
-    "task": "M7-02",
-    "task_title": "Play Games Services: giriş, liderlik tablosu, başarımlar",
+    "task": "M7-06",
+    "task_title": "Reklam onayı: UMP + Türkiye için kendi KVKK onay ekranımız",
     "owner": "claude",
-    "status": "in_progress",
-    "note": "Kullanıcı 2026-12-16'da M7'nin 🤖 görevlerini istedi (M6-09 kapısı 2026-12-16'da kullanıcı onayıyla geçildi). M7-03 (günlük meydan okuma) paralelde Sonnet ajanlarıyla yazılıyor. Eklentiler onaylandı (ADR-120); paket adı geçişi şimdi (ADR-121); Türkiye için kendi onay ekranımız (ADR-122)."
+    "status": "todo",
+    "note": "M7-05 2026-12-18'de bitti (ADR-126). Sıra: M7-06 (ADR-127) → M7-02 (ADR-128) → M7-04 (ADR-129). Kullanıcı kararları: ADR-120 eklentiler, ADR-122 kendi onay ekranımız."
   },
 
   "session": {
     "_aciklama": "Mesai türü (ADR-045): standard = kullanıcı ekran başında, birlikte çalışılır; autonomous = Claude tek başına, yalnızca 🤖 görevler. Kullanıcı başta söyler; söylemezse standard.",
     "mode": "standard",
-    "started": "2026-12-15",
-    "note": "Standart mesai 2026-12-15 (kullanıcı türü söylemedi). Kullanıcı M6-13 için açılış animasyonu tasarımını verdi (bes-acilis-animasyonu klasörü)."
+    "started": "2026-12-18",
+    "note": "Standart mesai 2026-12-18, 30 dk (kullanıcı söyledi; telefon bağlı, serbest kullanım). M7-05 yarım işi wip/M7-05 dalından alındı."
   },
 
   "standard_queue": [
+    {
+      "task": "M7-05",
+      "owner": "user",
+      "added": "2026-12-18",
+      "reason": "Gözden geçir (ADR-126): (1) Tur sonu ×2 turun bütün kazancını (sektör bonusu ve Çarpan dahil) katlar; GDD 'tur sonu Glimmer ×2' böyle okundu. (2) Benzetimde reklam izleyen oyuncunun gelirinin %60'ı reklamdan ve günde 18,8 reklam (günde oynanan tur 18 → 7). Claude'un görüşü: bu oran yüksek; oyuncu oynamak yerine reklam izlemeye itilebilir. Seri sınırı (günde 10) ya da ×2 oranı düşürülebilir; karar senin. (3) Seri ekranı ve ×2'nin telefonda hissi (test reklamıyla)."
+    },
     {
       "task": "M7-03",
       "owner": "user",
@@ -162,7 +168,8 @@
     "M6-06",
     "M7-01",
     "M6-09",
-    "M7-03"
+    "M7-03",
+    "M7-05"
   ],
 
   "blockers": [],

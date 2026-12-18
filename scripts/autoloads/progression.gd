@@ -1,3 +1,4 @@
+# gdlint: ignore=max-public-methods
 extends Node
 ## Kalıcı ilerleme: Glimmer cüzdanı, rekor, en yüksek sektör, istatistikler ve yükseltme seviyeleri
 ## (satın alma M4-03). Tur başında yükseltmelerin etkileri tek bir yük olarak verilir (loadout,
@@ -9,6 +10,9 @@ extends Node
 ## kayıttaki "daily" bölümünde. Günlük tur normal rekoru, kontrol noktalarını ve sektör ilerlemesini
 ## değiştirmez; Glimmer kazancı, istatistikler ve başarımlar normal tur gibi işler. Yedi gün üst
 ## üste günlük tur başarım izini açar.
+## Reklamlar (M7-05, GDD §21): finish_run son turların kazancını `ads`'a işler (seri tabanı için);
+## `apply_ad_double` tur sonu kazancını ikiye katlar, `pay_streak_reward` seri ödülünü yazar; ikisi
+## de hemen kaydeder.
 ##
 ## Veriyi SaveManager ile saklar (architecture.md §11). Açılışta kaydı yükler; ilk açılışta
 ## (ya da yalnızca yedek sağlamsa) hemen yazar. Tur sonunda GameManager finish_run'ı çağırır:
@@ -32,6 +36,8 @@ var start_sector: int = 1
 var ftue_done: bool = false
 ## Günlük meydan okumanın kalıcı durumu (M7-03): günün en iyisi ve ardışık gün serisi.
 var daily: DailyProgress
+## Reklamların kalıcı durumu (M7-05): son turların kazancı ve bugünkü seri reklamı sayısı.
+var ads: AdProgress
 
 var _data: Dictionary[String, Variant] = {}
 ## Kaydedilmemiş değişiklik var.
@@ -62,6 +68,7 @@ func reload() -> void:
 	highest_sector = maxi(int(_data["highest_sector"]), 1)
 	start_sector = clampi(int(_data["start_sector"]), 1, highest_sector)
 	daily = DailyProgress.new(_data["daily"])
+	ads = AdProgress.new(_data["ads"])
 	ftue_done = bool(_data["ftue_done"]) or int((_data["stats"] as Dictionary)["runs"]) > 0
 	_dirty = false
 	_log("loaded glimmers=%d best=%d sector=%d start=%d ftue_done=%s" % [
@@ -107,6 +114,7 @@ func finish_run(result: RunResult) -> void:
 	stats["total_height_m"] = int(stats["total_height_m"]) + result.height_m
 	stats["near_misses"] = int(stats["near_misses"]) + result.near_misses
 	stats["glimmers_earned"] = int(stats["glimmers_earned"]) + result.earned
+	ads.record_run(result.earned, Earnings.tuning.ad_streak_history_runs)
 	if is_daily:
 		daily.record(result)
 		_dirty = true
@@ -124,6 +132,34 @@ func finish_run(result: RunResult) -> void:
 	_log("run earned=%d bonus=%d boost=%d wallet=%d best=%d" % [
 		result.earned, result.sector_bonus, result.boost_bonus, glimmers, best_height_m,
 	])
+
+
+## Tur sonu kazancını reklamla ikiye katlar (M7-05, GDD §21): turun kazancının bir kopyası daha
+## cüzdana girer ve hemen kaydedilir. Tur başına bir kez; zaten katlanmışsa ya da kazanç yoksa
+## olmaz (0 döner). Eklenen miktar döner ve Events.earnings_doubled ile duyurulur.
+func apply_ad_double(result: RunResult) -> int:
+	if result.ad_doubled or result.earned <= 0:
+		return 0
+	var extra: int = result.earned
+	result.ad_doubled = true
+	result.ad_bonus = extra
+	var stats: Dictionary = _data["stats"]
+	stats["glimmers_earned"] = int(stats["glimmers_earned"]) + extra
+	add_glimmers(extra)
+	save()
+	Events.earnings_doubled.emit(extra)
+	_log("ad double extra=%d wallet=%d" % [extra, glimmers])
+	return extra
+
+
+## Reklam serisinin ödülünü cüzdana yazar (M7-05): bugünkü seri sayacı artar, hemen kaydedilir.
+func pay_streak_reward(amount: int) -> void:
+	var stats: Dictionary = _data["stats"]
+	stats["glimmers_earned"] = int(stats["glimmers_earned"]) + amount
+	ads.record_streak_ad()
+	add_glimmers(amount)
+	save()
+	_log("ad streak reward=%d today=%d wallet=%d" % [amount, ads.streak_ads_today(), glimmers])
 
 
 ## Yükseltmenin seviyesi (0 = alınmamış).

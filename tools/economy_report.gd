@@ -73,6 +73,8 @@ func run(root: Node, args: PackedStringArray) -> int:
 		var name: String = "%s (%s)" % [regular.id, EconomyModel.StartPolicy.keys()[policy]]
 		_print_row(name, regular, model.summarize(regular, players, FIRST_PLAYER_SEED, policy))
 	print("")
+	_print_ad_watcher(model, players, summaries[1])
+	print("")
 	print("Ortanca en yüksek tur (m):")
 	print("")
 	var header: String = "| Profil | İlk tur |"
@@ -89,6 +91,44 @@ func run(root: Node, args: PackedStringArray) -> int:
 	print("")
 	print("Süre: %d ms" % (Time.get_ticks_msec() - started))
 	return 0
+
+
+## Reklam izleyen oyuncu (M7-05, GDD §21): düzenli oyuncuyla yan yana ve serinin günlük payı.
+func _print_ad_watcher(model: EconomyModel, players: int,
+		regular: EconomyModel.Summary) -> void:
+	var watcher: EconomyModel.Profile = EconomyModel.ad_watcher()
+	var summary: EconomyModel.Summary = model.summarize(watcher, players, FIRST_PLAYER_SEED)
+	var tuning: TuningConfig = Earnings.tuning
+	var base: int = AdStreak.base_reward([roundi(regular.mid_earned)] as Array[int], tuning)
+	var streak_max: int = AdStreak.total_reward(tuning.ad_streak_daily_limit, base, tuning)
+	var daily: float = regular.mid_earned * regular.runs_per_day
+	print("Reklam izleyen oyuncu (düzenli oyuncu + günlük seri + ×2 her %d turdan %d + reklamla " \
+			% [roundi(1.0 / watcher.double_rate), 1] + "diriliş; reklam %d sn, süre günlük " \
+			% roundi(EconomyModel.AD_SECONDS) + "bütçeden düşer):")
+	print("")
+	print(TABLE_HEADER)
+	print(TABLE_RULE)
+	_print_row(watcher.id, watcher, summary)
+	print("")
+	print("| Ölçü | Değer |")
+	print("| --- | --- |")
+	print("| Hepsi: gün (düzenli → reklamlı) | %d → %d |" % [
+		roundi(regular.all_upgrades_day), roundi(summary.all_upgrades_day),
+	])
+	print("| Hız oranı (reklamlı / düzenli gün) | %.2f |" % [
+		summary.all_upgrades_day / regular.all_upgrades_day,
+	])
+	print("| Gelirin reklamdan payı | %%%d |" % roundi(summary.ad_share * 100.0))
+	print("| Günde izlenen reklam | %.1f |" % summary.ads_per_day)
+	print("| Reklamlı diriliş / tur | %.2f |" % summary.ad_revives_per_run)
+	print("| Orta aşama tur kazancı (6.–8. gün, T tabanı) | %d (T = %d) |" % [
+		roundi(regular.mid_earned), base,
+	])
+	print("| Bir günün en çok seri kazancı 111 × T | %d (= %.1f tur) |" % [
+		streak_max, float(streak_max) / regular.mid_earned,
+	])
+	print("| Düzenli oyuncunun günlük kazancı | %d |" % roundi(daily))
+	print("| Seri / günlük kazanç | %%%d |" % roundi(100.0 * streak_max / daily))
 
 
 func _print_row(name: String, profile: EconomyModel.Profile,

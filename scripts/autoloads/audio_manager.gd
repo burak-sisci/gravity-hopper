@@ -44,12 +44,18 @@ extends Node
 ## Arayüz sesleri (UI_TAP, PURCHASE) ayrı, duraklatmada da çalan çalarlardadır: duraklatma
 ## ekranındaki dokunuş ağaç durunca bekleyip devamda çalmasın.
 ##
+## Reklam (M7-05): tam ekran ödüllü reklam açılınca (Events.ad_started) Master yolu susturulur
+## (menü ve oyun sesi reklamın sesine karışmaz), reklam bitince (Events.ad_finished) açılır.
+## Müzik ve efekt çalarları çalmaya devam eder; yalnızca çıkış kısılır. Ayarlardaki müzik ve efekt
+## düzeyi Music ve SFX yollarındadır, Master'a dokunmaz.
+##
 ## Ölçüm karıştırma tamponu kadar titrer (Android'de onlarca ms). Bu yüzden kayma son karelerin
 ## ortalamasıyla ölçülür ve sınır aşılırsa ölçüde en fazla bir kez yeniden konumlanır. Her karede
 ## seek (durdur + çal) yapmak Android'de ses iş parçacığını çökertti (M2-07). Gerçek kayma örneği:
 ## tur başındaki takılmadan sonra fizik kaçırdığı adımları art arda çalıştırır, oyun saati ileri
 ## atlar; ses geride kalır (PC'de −121 ms ölçüldü) ve bir ölçü sonra yeniden konumlanır.
 
+const MASTER_BUS: StringName = &"Master"
 const MUSIC_BUS: StringName = &"Music"
 const SFX_BUS: StringName = &"SFX"
 ## Ortalama kayma bu sınırı aşarsa parça yeniden konumlanır (S-03, ilk değer).
@@ -184,6 +190,8 @@ func _ready() -> void:
 	Events.wall_proximity_changed.connect(_on_wall_proximity_changed)
 	Events.app_state_changed.connect(_on_app_state_changed)
 	Events.item_purchased.connect(func(_cost: int) -> void: play_sfx(GameTypes.Sfx.PURCHASE))
+	Events.ad_started.connect(_on_ad_started)
+	Events.ad_finished.connect(_on_ad_finished)
 
 
 ## Gerilim karışımı duvarın yakınlığına yumuşakça yetişir (yalnızca ses).
@@ -574,6 +582,22 @@ func _apply_menu_volume() -> void:
 func _apply_run_volume() -> void:
 	if _track != null:
 		_music.volume_db = _track.volume_db + linear_to_db(maxf(_run_amp, SILENT_AMP))
+
+
+## Reklam ekranda: çıkış susturulur (Master yolu).
+func _on_ad_started(_purpose: GameTypes.AdPurpose) -> void:
+	_set_master_muted(true)
+
+
+## Reklam bitti: çıkış açılır (hangi sonuçla bittiği önemsiz).
+func _on_ad_finished(_purpose: GameTypes.AdPurpose, _outcome: GameTypes.AdOutcome) -> void:
+	_set_master_muted(false)
+
+
+func _set_master_muted(muted: bool) -> void:
+	var bus: int = AudioServer.get_bus_index(MASTER_BUS)
+	if bus >= 0:
+		AudioServer.set_bus_mute(bus, muted)
 
 
 ## Duraklayınca parça durur; devamda ilk sync_beat_clock vuruş saatine yeniden konumlar.

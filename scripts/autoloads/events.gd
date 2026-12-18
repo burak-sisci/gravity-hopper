@@ -36,6 +36,10 @@ signal player_died(cause: GameTypes.DeathCause)
 signal player_revived
 ## Ölümde İkinci Şans hakkı var: sonuç ekranı dirilişi teklif eder (M5-03).
 signal revive_offered(height_m: int)
+## Ölümde reklamla diriliş teklifi (M7-05, GameManager yayar): İkinci Şans hakkı kalmadı, tur
+## başına bir kez ve yalnızca hazır bir ödüllü reklam varken. Sonuç ekranı "reklamla diril" ve
+## Vazgeç gösterir; reklam ödülü diriltir, başka her sonuç turu bitirir.
+signal ad_revive_offered(height_m: int)
 signal player_flipped
 signal player_landed
 signal shield_changed(active: bool)
@@ -76,6 +80,16 @@ signal about_requested
 signal pause_requested
 ## Duraklatma ekranındaki Devam, 3-2-1 sayımı bitince (M5-06).
 signal resume_requested
+## Sonuç ekranındaki "reklamla diril" (M7-05): GameManager reklamı ister, ödülde diriltir.
+signal ad_revive_requested
+## Sonuç ekranındaki "reklam izle: ×2" (M7-05): tur sonu kazancını ikiye katlar (tur başına bir).
+signal ad_double_requested
+## Menüdeki Ödüller düğmesi (M7-05): reklam serisi ekranı menünün üstünde açılır.
+signal ad_streak_screen_requested
+## Reklam serisi ekranındaki "reklam izle" / "bir tane daha" (M7-05).
+signal ad_streak_watch_requested
+## Reklam serisi ekranı kapandı (M7-05): seri biter, sonraki seri 1. adımdan başlar.
+signal ad_streak_screen_closed
 
 # --- Ekonomi ve ayarlar ---
 signal glimmers_changed(total: int)
@@ -88,6 +102,20 @@ signal item_purchased(cost: int)
 signal sector_unlocked(index: int)
 signal start_sector_selected(index: int)
 signal settings_changed
+
+# --- Reklamlar (M7-05; AdService, GameManager ve Progression yayar) ---
+## Gösterilmeye hazır ödüllü reklam var / yok (düğmeler buna göre açılır ya da kapanır).
+signal ad_availability_changed(available: bool)
+## Tam ekran reklam ekranda (oyun sesi kısılır; uygulama duraklaması arka plana geçiş sayılmaz).
+signal ad_started(purpose: GameTypes.AdPurpose)
+## Reklam bitti (ödül, erken kapanış, dolum yok ya da hata). Ödül yalnızca REWARDED'da verilir.
+signal ad_finished(purpose: GameTypes.AdPurpose, outcome: GameTypes.AdOutcome)
+## Tur sonu kazancı reklamla ikiye katlandı ve cüzdana işlendi; extra eklenen miktar.
+signal earnings_doubled(extra: int)
+## Reklam serisinde ödül verildi: amount Glimmer cüzdana girdi.
+signal ad_streak_rewarded(amount: int)
+## Seri durumu değişti: sıradaki reklamın adımı (1..sınır), ödülü ve bugün kalan hak.
+signal ad_streak_changed(next_step: int, next_reward: int, ads_left: int)
 
 # --- Debug (yalnızca debug katmanı yayar; yayın sürümünde hiç yayılmaz) ---
 signal debug_invincibility_changed(enabled: bool)

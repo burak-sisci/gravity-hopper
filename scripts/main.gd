@@ -19,6 +19,8 @@ extends Node
 ## ile atlanır) IntroLayer'a giriş ekranı kurulur; menü ya da ilk tur giriş bitince (`finished`)
 ## kurulur. Giriş sürerken GameManager BOOT durumunda kalır: tur ve menü açılmaz, o sırada gelen
 ## tur istekleri (debug `--start-sector=`) girişten sonraya ertelenir ya da yok sayılır.
+## Reklam serisi ekranı (M7-05) menünün üstünde açılır (Events.ad_streak_screen_requested) ve
+## kendi kendini yönetir; Main yalnızca onu güvenli alana sığdırır (UI'nin çocuğu).
 ## Günlük meydan okuma (M7-03, GDD §17): Events.daily_requested bugünün (UTC) haritasıyla tur kurar:
 ## tohum tarihten (DailyChallenge), yük yükseltmesiz (Progression.loadout(true)), iz kalır,
 ## S1'den başlar, rekor çizgisi günün en iyisinde. Tekrar günlük turdan sonra yine günlük tur

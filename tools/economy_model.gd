@@ -16,8 +16,16 @@ extends RefCounted
 ## menzil / koridor yarı genişliği kadarını yakalar. Kalkan bir darbeyi emer (yenilenme mesafesiyle
 ## geri gelir), İkinci Şans bir kez diriltir, Başlangıç Sıçraması yolundaki her Glimmer'ı toplar
 ## ve o yolda ölüm yoktur. Oyuncu her tur sonunda gücünün yettiği en ucuz yükseltmeyi alır;
-## kozmetik izler hesaba girmez (GDD §9.3'teki ≈ 22.000 yalnızca yükseltmelerdir). Ödüllü reklam
-## (M7) yoktur.
+## kozmetik izler hesaba girmez (GDD §9.3'teki ≈ 22.000 yalnızca yükseltmelerdir). Varsayılan
+## profillerde ödüllü reklam yoktur.
+##
+## Reklam izleyen oyuncu (M7-05, GDD §21, ad_watcher()): düzenli oyuncunun becerisiyle oynar ve
+## reklamı her zaman kendi isteğiyle izler. (1) Her günün ilk turundan sonra günlük seriyi sınıra
+## dek izler (AdStreak: son 5 turun ortalamasından T; günde ad_streak_daily_limit reklam).
+## (2) Her turun sonunda `double_rate` olasılıkla "×2" reklamını izler (turun kazancı bir kez
+## daha). (3) İkinci Şans hakkı bittiğinde ölürse reklamla diriliş seçer (tur başına bir).
+## Her reklam AD_SECONDS sürer ve oyuncunun günlük süresinden yer: reklam izlemek ek süre
+## yaratmaz, oyuna ayrılan dakikaları azaltır (ölçülen sonuç bu yüzden temkinli).
 
 ## Kontrol noktası seçimi (M4-09): en çok kazandıran (Glimmer / dakika), en yüksek açık sektör ya
 ## da hep S1.
@@ -53,6 +61,11 @@ const MID_DAYS: Vector2i = Vector2i(6, 8)
 ## Özetteki en yüksek tur günleri.
 const REPORT_DAYS: Array[int] = [1, 3, 7, 14]
 const SECONDS_PER_MINUTE: float = 60.0
+## Bir ödüllü reklamın süresi (sn): GDD §21 "14 reklam ≈ 7 dk".
+const AD_SECONDS: float = 30.0
+## Reklam izleyen oyuncunun tur sonu "×2" reklamını izleme olasılığı: kendi ortalamasının üstünde
+## kazandığı turlarda izler ≈ her iki turdan biri (varsayım, mantığı GDD §21 notunda).
+const AD_DOUBLE_RATE: float = 0.5
 
 var _library: ChunkLibrary
 var _sectors: SectorCatalog
@@ -81,6 +94,10 @@ class Profile:
 	var combo_factor: float = 1.0
 	## Günde oynanan süre (dk).
 	var minutes_per_day: float = 20.0
+	## Reklam izleyen oyuncu (M7-05): günlük seri, tur sonu ×2 ve reklamla diriliş.
+	var watches_ads: bool = false
+	## Tur sonu "×2" reklamını izleme olasılığı (watches_ads iken).
+	var double_rate: float = 0.0
 
 	func _init(new_id: String, start: float, cap: float, learn: float, collect: float,
 			combo: float, minutes: float) -> void:
@@ -117,8 +134,10 @@ class RunOutcome:
 	## Toplanan Glimmer ve tur sonu kazancı (Glimmer + sektör bonusu + Çarpan).
 	var glimmers: int = 0
 	var earned: int = 0
-	## Oyun süresi (sn): tırmanış + tur arası.
+	## Oyun süresi (sn): tırmanış + tur arası (+ reklamla dirilişin reklamı).
 	var duration: float = 0.0
+	## Turda reklamla diriliş kullanıldı mı (0 ya da 1).
+	var ad_revives: int = 0
 
 
 ## Bir oyuncunun turları ve yükseltme anları.
@@ -127,11 +146,26 @@ class PlayerLog:
 	var heights: PackedFloat64Array = PackedFloat64Array()
 	var days: PackedInt32Array = PackedInt32Array()
 	var starts: PackedInt32Array = PackedInt32Array()
+	## Reklam izleyen oyuncuda (M7-05): seri ve ×2 reklamlarından gelen toplam Glimmer, izlenen
+	## reklam sayısı (seri + ×2 + diriliş), kullanılan reklamlı diriliş sayısı ve seri günleri.
+	var streak_earned: int = 0
+	var double_earned: int = 0
+	var ads_watched: int = 0
+	var ad_revives: int = 0
+	var streak_days: int = 0
 	## İlk yükseltmenin alındığı tur (1'den) ve bütün yükseltmelerin bittiği tur ve gün; hiç
 	## olmadıysa -1.
 	var first_upgrade_run: int = -1
 	var all_upgrades_run: int = -1
 	var all_upgrades_day: int = -1
+
+	## Reklamdan gelen Glimmer'ın toplam gelire (tur kazançları + reklamlar) oranı.
+	func ad_share() -> float:
+		var runs: int = 0
+		for value: int in earned:
+			runs += value
+		var ads: int = streak_earned + double_earned
+		return float(ads) / (runs + ads) if runs + ads > 0 else 0.0
 
 	## Gün aralığındaki turların ortalama kazancı; o günlerde tur yoksa -1.
 	func mean_earned(first_day: int, last_day: int) -> float:
@@ -177,6 +211,11 @@ class Summary:
 	var first_run_height: float = 0.0
 	## REPORT_DAYS'teki günlerin sonuna kadarki en yüksek tur (m).
 	var best_heights: PackedFloat64Array = PackedFloat64Array()
+	## Reklam izleyen oyuncuda (M7-05): Glimmer gelirinin reklamdan gelen payı (ortanca), günde
+	## izlenen reklam ve tur başına reklamlı diriliş (ortanca).
+	var ad_share: float = 0.0
+	var ads_per_day: float = 0.0
+	var ad_revives_per_run: float = 0.0
 
 
 func _init(library: ChunkLibrary, sectors: SectorCatalog, music: MusicCatalog,
@@ -197,6 +236,15 @@ static func profiles() -> Array[Profile]:
 		Profile.new("regular", 0.0, 6.5, 200.0, 0.6, 1.1, 20.0),
 		Profile.new("skilled", 1.0, 8.5, 120.0, 0.8, 1.3, 30.0),
 	]
+
+
+## Reklam izleyen oyuncu (M7-05): düzenli oyuncunun becerisi ve süresi, reklamı her gün ve her
+## ikinci turda izler, reklamla diriler.
+static func ad_watcher() -> Profile:
+	var profile: Profile = Profile.new("ad_watcher", 0.0, 6.5, 200.0, 0.6, 1.1, 20.0)
+	profile.watches_ads = true
+	profile.double_rate = AD_DOUBLE_RATE
+	return profile
 
 
 ## Etkin zorluğu difficulty olan bir parçada becerisi skill olan oyuncunun ölme şansı.
@@ -252,6 +300,8 @@ func simulate_run(map: MapSample, skill: float, loadout: RunLoadout, profile: Pr
 	var shield: bool = loadout.start_shield
 	var shield_broken_at: float = 0.0
 	var revives: int = loadout.revives
+	var ad_revives: int = 1 if profile.watches_ads else 0
+	var ad_used: int = 0
 	var death: float = MAP_TOP
 	for i: int in map.bottoms.size():
 		var bottom: float = map.bottoms[i]
@@ -272,6 +322,10 @@ func simulate_run(map: MapSample, skill: float, loadout: RunLoadout, profile: Pr
 			shield_broken_at = hit
 		elif revives > 0:
 			revives -= 1
+		elif ad_revives > 0:
+			# İkinci Şans bittikten sonra reklamla diriliş (tur başına bir, GDD §7, §21).
+			ad_revives -= 1
+			ad_used += 1
 		else:
 			death = hit
 			break
@@ -292,8 +346,9 @@ func simulate_run(map: MapSample, skill: float, loadout: RunLoadout, profile: Pr
 	var base: int = outcome.glimmers + Earnings.sector_bonus(map.start_sector, outcome.reached)
 	outcome.earned = base + Earnings.boost_bonus(base, loadout.glimmer_boost)
 	var dash_end: float = minf(dash_top, death)
+	outcome.ad_revives = ad_used
 	outcome.duration = _climb_time(start_height, dash_end) / _tuning.head_start_speedup \
-			+ _climb_time(dash_end, death) + RUN_OVERHEAD
+			+ _climb_time(dash_end, death) + RUN_OVERHEAD + ad_used * AD_SECONDS
 	return outcome
 
 
@@ -310,6 +365,7 @@ func simulate_player(profile: Profile, player_seed: int,
 	var played: float = 0.0
 	var day_length: float = profile.minutes_per_day * SECONDS_PER_MINUTE
 	var runs: int = 0
+	var streak_day: int = 0
 	while floori(played / day_length) < MAX_DAYS:
 		var skill: float = profile.skill_after(runs)
 		var loadout: RunLoadout = RunLoadout.from_levels(_upgrades, levels)
@@ -330,6 +386,24 @@ func simulate_player(profile: Profile, player_seed: int,
 		history.heights.append(outcome.height)
 		history.days.append(day)
 		history.starts.append(start)
+		if profile.watches_ads:
+			history.ad_revives += outcome.ad_revives
+			history.ads_watched += outcome.ad_revives
+			# Tur sonu "×2": turun kazancı bir kez daha cüzdana girer (T'yi etkilemez: GDD §21).
+			if outcome.earned > 0 and rng.randf() < profile.double_rate:
+				wallet += outcome.earned
+				played += AD_SECONDS
+				history.double_earned += outcome.earned
+				history.ads_watched += 1
+			# Günlük seri: günün ilk turundan sonra sınıra dek (aralıksız, adımlar katlanır).
+			if day != streak_day:
+				streak_day = day
+				var gain: int = _streak_gain(history)
+				wallet += gain
+				played += _tuning.ad_streak_daily_limit * AD_SECONDS
+				history.streak_earned += gain
+				history.streak_days += 1
+				history.ads_watched += _tuning.ad_streak_daily_limit
 		wallet = _buy_upgrades(levels, wallet)
 		if history.first_upgrade_run < 0 and not levels.is_empty():
 			history.first_upgrade_run = runs
@@ -350,6 +424,9 @@ func summarize(profile: Profile, count: int, first_seed: int,
 	var all_days: Array[float] = []
 	var all_runs: Array[float] = []
 	var first_heights: Array[float] = []
+	var ad_shares: Array[float] = []
+	var ads_per_day: Array[float] = []
+	var ad_revive_rates: Array[float] = []
 	var best: Array[Array] = []
 	for day: int in REPORT_DAYS:
 		best.append([] as Array[float])
@@ -362,6 +439,10 @@ func summarize(profile: Profile, count: int, first_seed: int,
 		mid.append(history.mean_earned(MID_DAYS.x, MID_DAYS.y))
 		per_day.append(history.runs_per_day(EARLY_DAYS.x, MID_DAYS.y))
 		first_heights.append(history.heights[0])
+		if profile.watches_ads:
+			ad_shares.append(history.ad_share())
+			ads_per_day.append(float(history.ads_watched) / history.days[history.days.size() - 1])
+			ad_revive_rates.append(float(history.ad_revives) / history.earned.size())
 		for k: int in REPORT_DAYS.size():
 			best[k].append(history.best_height(REPORT_DAYS[k]))
 		if history.all_upgrades_day > 0:
@@ -373,6 +454,9 @@ func summarize(profile: Profile, count: int, first_seed: int,
 	result.mid_earned = median(mid)
 	result.runs_per_day = median(per_day)
 	result.first_run_height = median(first_heights)
+	result.ad_share = median(ad_shares)
+	result.ads_per_day = median(ads_per_day)
+	result.ad_revives_per_run = median(ad_revive_rates)
 	for list: Array in best:
 		var values: Array[float] = []
 		values.assign(list)
@@ -491,6 +575,17 @@ func _best_start(profile: Profile, skill: float, loadout: RunLoadout, highest: i
 			best_rate = earned / duration
 			best = start
 	return best
+
+
+## Günlük serinin toplam ödülü: son turların kazancından T, günlük sınıra dek aralıksız izlenen
+## reklamlar (AdStreak; oyundaki hesapla aynı).
+func _streak_gain(history: PlayerLog) -> int:
+	var recent: Array[int] = []
+	for earned: int in history.earned:
+		recent.append(earned)
+	var base: int = AdStreak.base_reward(
+			recent.slice(maxi(recent.size() - _tuning.ad_streak_history_runs, 0)), _tuning)
+	return AdStreak.total_reward(_tuning.ad_streak_daily_limit, base, _tuning)
 
 
 ## Gücün yettikçe en ucuz sonraki seviyeyi alır; kalan cüzdanı döndürür.

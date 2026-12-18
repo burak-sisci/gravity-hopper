@@ -32,6 +32,7 @@ Progression="*res://scripts/autoloads/progression.gd"
 AudioManager="*res://scripts/autoloads/audio_manager.gd"
 Haptics="*res://scripts/autoloads/haptics.gd"
 GameManager="*res://scripts/autoloads/game_manager.gd"
+AdService="*res://scripts/autoloads/ad_service.gd"
 GodotPlayGameServices="*uid://ckhrkt47c8yjx"
 
 [debug]

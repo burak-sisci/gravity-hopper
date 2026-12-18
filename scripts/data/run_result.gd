@@ -26,6 +26,10 @@ var glimmer_boost: float = 0.0
 var boost_bonus: int = 0
 ## Cüzdana giren toplam kazanç: toplanan Glimmer + sektör bonusu + çarpan eki.
 var earned: int = 0
+## Tur sonu reklamıyla eklenen kazanç (M7-05; "×2" = kazancın bir kopyası); reklam izlenmediyse 0.
+var ad_bonus: int = 0
+## Kazanç reklamla ikiye katlandı mı (tur başına bir kez).
+var ad_doubled: bool = false
 ## Bu tur rekor kırdı mı.
 var new_record: bool = false
 ## Bu turdan sonraki kalıcı rekor (m); sonuç ekranının "rekora X m" satırı için.
@@ -47,3 +51,8 @@ var daily_streak: int = 0
 ## Günlük meydan okuma turu mu.
 func is_daily() -> bool:
 	return not daily_date.is_empty()
+
+
+## Cüzdana giren her şey: tur kazancı + reklam ikilemesi (M7-05).
+func total_earned() -> int:
+	return earned + ad_bonus

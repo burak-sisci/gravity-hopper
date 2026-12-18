@@ -131,6 +131,18 @@ const PX_PER_M: float = 50.0
 ## (GDD §9.1; S1 ve S2'yi geçen tur 10 + 20 alır; M4-14 benzetimiyle seçildi).
 @export_range(0, 500, 5, "suffix:Glimmer") var sector_bonus: int = 10
 
+@export_group("Reklam")
+## Reklam serisinin taban ödülü T: son turların ortalama kazancının bu oranı (GDD §21, ADR-084).
+@export_range(0.01, 0.2, 0.01) var ad_streak_base_percent: float = 0.05
+## Taban ödülün en azı: ilk günlerde kazanç küçükken de seri anlamlı kalır.
+@export_range(1, 20, 1, "suffix:Glimmer") var ad_streak_min_base: int = 2
+## Serinin kaç turun ortalamasına bakacağı (son biten turlar).
+@export_range(1, 20, 1) var ad_streak_history_runs: int = 5
+## Katlamanın durduğu sıra: n. reklam T × 2^(min(n, bu) − 1) verir; bu sıradan sonra ödül sabit.
+@export_range(1, 10, 1) var ad_streak_cap_step: int = 5
+## Günde (UTC) izlenebilecek en çok seri reklamı.
+@export_range(1, 30, 1) var ad_streak_daily_limit: int = 10
+
 @export_group("Stüdyo girişi")
 ## Tasarımın tam CSS döngüsü T (M6-13): bütün animasyonlar bu sürede oynar. Giriş ekranı döngünün
 ## %93'ünde (logo büyüyüp kaybolunca) uygulamaya geçer; 6 sn'de ≈ 5,58 sn.

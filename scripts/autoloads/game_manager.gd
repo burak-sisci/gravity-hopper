@@ -16,6 +16,12 @@ extends Node
 ## (Events.pause_changed). resume_requested → RUNNING. Duraklatmadan menüye dönmek turu ölüm gibi
 ## bitirir (neden QUIT): toplanan Glimmer ve rekor kaydedilir, sonuç ekranı açılmaz.
 ##
+## Reklamlar (M7-05, GDD §7, §21): İkinci Şans hakkı yokken (ya da harcandıktan sonra) tur başına
+## bir kez reklamla diriliş teklif edilir, yalnızca hazır bir ödüllü reklam varken
+## (Events.ad_revive_offered). ad_revive_requested reklamı ister; ödül diriltir (REWARDED), erken
+## kapanış, dolum yokluğu ya da hata turu normal bitirir. Tur sonu kazancı reklamla ikiye katlanır
+## (ad_double_requested; tur başına bir kez, ödülde Progression.apply_ad_double).
+##
 ## Günlük meydan okuma (M7-03, GDD §17): begin_run'a verilen daily_date turun günlük olduğunu ve
 ## BAŞLADIĞI UTC günü bildirir; tur gece yarısını aşsa da sonuç o günün kaydına gider. Tohumu ve
 ## yüksiz yükü (DailyChallenge, Progression.daily_loadout) Main verir; burada yalnızca tutulur ve
@@ -55,6 +61,12 @@ var _revives_left: int = 0
 var _revive_pending: bool = false
 ## Teklif açıkken turu bitirecek ölüm nedeni.
 var _death_cause: GameTypes.DeathCause = GameTypes.DeathCause.HAZARD
+## Açık diriliş teklifi reklamla mı (İkinci Şans'ın ücretsiz teklifi değil).
+var _ad_offer: bool = false
+## Bu turda reklamla diriliş kullanıldı (tur başına bir).
+var _ad_revive_used: bool = false
+## Son biten turun sonucu: tur sonu reklamı ×2 buna uygulanır (yeni tur başlayınca silinir).
+var _last_result: RunResult = null
 
 
 func _ready() -> void:
@@ -67,8 +79,11 @@ func _ready() -> void:
 	Events.pause_requested.connect(pause)
 	Events.resume_requested.connect(resume)
 	Events.shop_requested.connect(_on_shop_requested)
-	Events.revive_requested.connect(revive)
+	Events.revive_requested.connect(_on_revive_requested)
 	Events.revive_declined.connect(_on_revive_declined)
+	Events.ad_revive_requested.connect(_on_ad_revive_requested)
+	Events.ad_double_requested.connect(_on_ad_double_requested)
+	Events.ad_finished.connect(_on_ad_finished)
 
 
 ## Uygulama arka plana geçince ya da odağı kaybedince süren tur duraklar (M5-06).
@@ -107,6 +122,9 @@ func reset() -> void:
 	state = GameTypes.AppState.BOOT
 	_set_paused(false)
 	_revive_pending = false
+	_ad_offer = false
+	_ad_revive_used = false
+	_last_result = null
 	_daily_date = ""
 
 
@@ -125,6 +143,8 @@ func begin_run(run_seed: int, start_sector: int, loadout: RunLoadout = null,
 	_run_seed = run_seed
 	_glimmer_boost = loadout.glimmer_boost if loadout != null else 0.0
 	_revives_left = loadout.revives if loadout != null else 0
+	_ad_revive_used = false
+	_last_result = null
 	_start_sector = start_sector
 	_height_m = 0
 	_sector_reached = start_sector
@@ -140,11 +160,29 @@ func begin_run(run_seed: int, start_sector: int, loadout: RunLoadout = null,
 
 
 ## Teklif edilen dirilişi yapar (sonuç ekranındaki Dirilt): durum RUNNING olur,
-## Events.player_revived duyurulur, tur sürer. Teklif yoksa bir şey olmaz.
+## Events.player_revived duyurulur, tur sürer. Teklif yoksa bir şey olmaz. Reklamlı teklifte
+## yalnızca reklam ödülü diriltir (Dirilt niyeti sayılmaz).
 func revive() -> void:
+	if _ad_offer:
+		return
+	_revive_now()
+
+
+## Reklamlı diriliş teklifi açık mı (testler ve sonuç ekranı).
+func is_ad_revive_offered() -> bool:
+	return _revive_pending and _ad_offer
+
+
+## Tur sonu reklamı ×2 uygulanabilir mi: biten tur var, kazancı var ve henüz katlanmadı.
+func can_double_earnings() -> bool:
+	return _last_result != null and _last_result.earned > 0 and not _last_result.ad_doubled
+
+
+func _revive_now() -> void:
 	if not _revive_pending or state != GameTypes.AppState.RESULTS:
 		return
 	_revive_pending = false
+	_ad_offer = false
 	change_state(GameTypes.AppState.RUNNING)
 	Events.player_revived.emit()
 
@@ -204,6 +242,11 @@ func _on_player_died(cause: GameTypes.DeathCause) -> void:
 		_revive_pending = true
 		Events.revive_offered.emit(_height_m)
 		return
+	if not _ad_revive_used and AdService.is_ready():
+		_revive_pending = true
+		_ad_offer = true
+		Events.ad_revive_offered.emit(_height_m)
+		return
 	_end_run()
 
 
@@ -222,6 +265,7 @@ func _end_run() -> void:
 	_daily_date = ""
 	# Kazanç ve rekor sonuca yazılır, kayıt run_ended'den önce diske iner (§7.3).
 	Progression.finish_run(result)
+	_last_result = result
 	Events.run_ended.emit(result)
 
 
@@ -243,9 +287,43 @@ func _on_shop_requested(_tab: GameTypes.ShopTab) -> void:
 		change_state(GameTypes.AppState.SHOP)
 
 
+func _on_revive_requested() -> void:
+	revive()
+
+
 func _on_revive_declined() -> void:
-	if state == GameTypes.AppState.RESULTS:
+	if state == GameTypes.AppState.RESULTS and not AdService.is_showing():
 		_close_offer()
+
+
+## Reklamla diriliş istendi: teklif açıksa hazır reklam gösterilir. Sonuç ad_finished'ta.
+func _on_ad_revive_requested() -> void:
+	if is_ad_revive_offered() and not AdService.is_showing():
+		AdService.show_rewarded(GameTypes.AdPurpose.REVIVE)
+
+
+## Tur sonu ×2 istendi: uygulanabilirse hazır reklam gösterilir. Ödül ad_finished'ta.
+func _on_ad_double_requested() -> void:
+	if state == GameTypes.AppState.RESULTS and can_double_earnings() \
+			and not AdService.is_showing():
+		AdService.show_rewarded(GameTypes.AdPurpose.DOUBLE)
+
+
+## Reklam bitti: reklamla diriliş ödülde diriltir, başka her sonuçta tur normal biter; tur sonu
+## ×2 ödülde uygulanır (Progression kaydeder).
+func _on_ad_finished(purpose: GameTypes.AdPurpose, outcome: GameTypes.AdOutcome) -> void:
+	match purpose:
+		GameTypes.AdPurpose.REVIVE:
+			if not is_ad_revive_offered():
+				return
+			if outcome == GameTypes.AdOutcome.REWARDED:
+				_ad_revive_used = true
+				_revive_now()
+			else:
+				_close_offer()
+		GameTypes.AdPurpose.DOUBLE:
+			if outcome == GameTypes.AdOutcome.REWARDED and _last_result != null:
+				Progression.apply_ad_double(_last_result)
 
 
 ## Açık diriliş teklifi varsa turu bitirir (Vazgeç, yeni tur ya da menü).
@@ -253,6 +331,7 @@ func _close_offer() -> void:
 	if not _revive_pending:
 		return
 	_revive_pending = false
+	_ad_offer = false
 	_end_run()
 
 

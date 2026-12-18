@@ -14,11 +14,13 @@ const MAX_SECTOR_LINES: int = 2
 
 var _played: int = 0
 var _dailies: int = 0
+var _streak_screens: int = 0
 
 
 func before_test() -> void:
 	_played = 0
 	_dailies = 0
+	_streak_screens = 0
 	Progression.reset()
 	Events.play_requested.connect(_on_play_requested)
 	Events.daily_requested.connect(_on_daily_requested)
@@ -27,6 +29,9 @@ func before_test() -> void:
 func after_test() -> void:
 	Events.play_requested.disconnect(_on_play_requested)
 	Events.daily_requested.disconnect(_on_daily_requested)
+	if Events.ad_streak_screen_requested.is_connected(_on_streak_screen_requested):
+		Events.ad_streak_screen_requested.disconnect(_on_streak_screen_requested)
+	AdService.use_backend(null)
 	Progression.reset()
 	Settings.apply_language()
 
@@ -140,6 +145,58 @@ func test_daily_button_requests_the_daily_challenge() -> void:
 	menu.get_parent().queue_free()
 
 
+## Ödüller düğmesi (M7-05): reklam özelliği yoksa gizli (Günlük tam genişlikte); varsa Günlük'ün
+## yanında aynı satırda, ikisi de ≥ 48 dp; her oranda, profilde ve dilde yerleşim ve yazı sığar;
+## basınca reklam serisi ekranı niyeti yayılır (Başla ve Günlük karışmaz).
+func test_rewards_button_follows_ad_support_and_opens_the_streak_screen() -> void:
+	var menu: MainMenu = await _open(UI.ASPECTS[0])
+	var rewards: Button = menu.get_node("%AdStreakButton") as Button
+	var daily: Button = menu.get_node("%DailyButton") as Button
+	assert_bool(rewards.is_visible_in_tree()).is_false()
+	var full_width: float = daily.size.x
+	menu.get_parent().queue_free()
+	var fake: FakeAdBackend = FakeAdBackend.new()
+	AdService.use_backend(fake)
+	Events.ad_streak_screen_requested.connect(_on_streak_screen_requested)
+	for profile: int in UI.SAFE_PROFILES.size():
+		for aspect: float in UI.ASPECTS:
+			for locale: String in UI.LOCALES:
+				TranslationServer.set_locale(locale)
+				menu = await _open(aspect, profile)
+				var items: Array[Control] = UI.leaves(menu)
+				assert_int(items.size()).is_equal(11)
+				var problems: Array[String] = UI.profile_problems(items, menu, profile)
+				assert_array(problems).override_failure_message("profil %d %s %.3f: %s" % [
+					profile, locale, aspect, problems]).is_empty()
+				for item: Control in items:
+					if item is Button:
+						assert_array(UI.button_fit_problems(item as Button)).is_empty()
+				menu.get_parent().queue_free()
+	menu = await _open(UI.ASPECTS[0])
+	rewards = menu.get_node("%AdStreakButton") as Button
+	daily = menu.get_node("%DailyButton") as Button
+	assert_bool(rewards.is_visible_in_tree() and not rewards.disabled).is_true()
+	assert_str(rewards.text).is_equal("MENU_REWARDS")
+	# Aynı satırda yan yana: Günlük solda, Ödüller sağda; birlikte tam genişlik.
+	assert_bool(daily.get_global_rect().end.x <= rewards.get_global_rect().position.x).is_true()
+	assert_float(daily.get_global_rect().position.y).is_equal(rewards.get_global_rect().position.y)
+	assert_float(daily.size.x + rewards.size.x).is_less(full_width)
+	assert_float(daily.size.x).is_greater_equal(UI.MIN_TOUCH_PX)
+	rewards.pressed.emit()
+	assert_int(_streak_screens).is_equal(1)
+	assert_int(_played + _dailies).is_equal(0)
+	daily.pressed.emit()
+	assert_int(_dailies).is_equal(1)
+	assert_int(_streak_screens).is_equal(1)
+	TranslationServer.set_locale("tr")
+	assert_str(tr("MENU_REWARDS")).is_equal("ÖDÜLLER")
+	TranslationServer.set_locale("en")
+	assert_str(tr("MENU_REWARDS")).is_equal("REWARDS")
+	Events.ad_streak_screen_requested.disconnect(_on_streak_screen_requested)
+	AdService.use_backend(null)
+	menu.get_parent().queue_free()
+
+
 ## Oranı verilen ekranda (stretch "expand", taban 1080 × 1920) ve kötü telefon profilinde menüyü
 ## kurar.
 func _open(aspect: float, profile: int = 0) -> MainMenu:
@@ -168,3 +225,7 @@ func _on_play_requested() -> void:
 
 func _on_daily_requested() -> void:
 	_dailies += 1
+
+
+func _on_streak_screen_requested() -> void:
+	_streak_screens += 1

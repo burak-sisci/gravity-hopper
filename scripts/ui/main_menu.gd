@@ -6,6 +6,8 @@ extends Control
 ## (.clauderules §3: autoload servis gibi çağrılabilir). Main, durum MENU olunca open() çağırır.
 ## Yükseltmeler / İzler mağazayı ilgili sekmesiyle açar (Events.shop_requested, M5-04).
 ## Ayarlar, ayarlar ekranını açar (Events.settings_requested, M5-05).
+## Ödüller (M7-05, GDD §21): reklam özelliği olan cihazda Günlük'ün yanında görünür ve reklam
+## serisi ekranını açar (Events.ad_streak_screen_requested); reklam özelliği yoksa gizlidir.
 ## Günlük (M7-03, GDD §17): bugünün haritasıyla günlük meydan okuma turunu ister
 ## (Events.daily_requested); sektör seçimi günlük turu etkilemez (hep S1).
 
@@ -21,6 +23,7 @@ extends Control
 @onready var _next: NeonButton = %NextButton
 @onready var _play: NeonButton = %PlayButton
 @onready var _daily: NeonButton = %DailyButton
+@onready var _ad_streak: NeonButton = %AdStreakButton
 @onready var _upgrades: NeonButton = %UpgradesButton
 @onready var _trails: NeonButton = %TrailsButton
 @onready var _settings: NeonButton = %SettingsButton
@@ -31,6 +34,7 @@ func _ready() -> void:
 	_next.pressed.connect(_step.bind(1))
 	_play.pressed.connect(Events.play_requested.emit)
 	_daily.pressed.connect(Events.daily_requested.emit)
+	_ad_streak.pressed.connect(Events.ad_streak_screen_requested.emit)
 	_upgrades.pressed.connect(Events.shop_requested.emit.bind(GameTypes.ShopTab.UPGRADES))
 	_trails.pressed.connect(Events.shop_requested.emit.bind(GameTypes.ShopTab.TRAILS))
 	_settings.pressed.connect(Events.settings_requested.emit)
@@ -64,6 +68,7 @@ func refresh() -> void:
 	_sector_label.color = sectors.def_at(index).palette.ambient
 	_prev.disabled = index <= 1
 	_next.disabled = index >= Progression.highest_sector
+	_ad_streak.visible = AdService.is_supported()
 
 
 ## Kontrol noktası yazısı (ör. "SEKTÖR 2 · VERİ AKIŞI").
