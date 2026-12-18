@@ -1,6 +1,6 @@
 # GRAVITY HOPPER — Oyun Tasarım Belgesi (GDD)
 
-> Son güncelleme: 2026-12-15 (stüdyo giriş ekranı, M6-13; uygulama ikonu: kullanıcının tasarımı, M6-06) · 2026-11-30 (çöküş duvarı dengesi uygulandı, M6-12; uygulama ikonu ve açılış rengi, M6-06) · 2026-11-23 (kullanıcı kararları: çöküş duvarı dengesi D-13, stüdyo BEŞ Studio ve paket adı; stüdyo giriş ekranı planlandı) · Sürüm 0.1 (ön prodüksiyon)
+> Son güncelleme: 2026-12-15 (stüdyo giriş ekranı, M6-13; uygulama ikonu: kullanıcının tasarımı, M6-06) · 2026-11-30 (çöküş duvarı dengesi uygulandı, M6-12; uygulama ikonu ve açılış rengi, M6-06) · 2026-11-23 (kullanıcı kararları: çöküş duvarı dengesi D-13, stüdyo BES Stüdyo ve paket adı; stüdyo giriş ekranı planlandı) · Sürüm 0.1 (ön prodüksiyon)
 > Bu belge *ne* yaptığımızı anlatır. **Sayısal değerlerin hepsi başlangıç değeridir**; ayar paneliyle oynanarak kesinleşir ve buraya işlenir.
 > Teknik karşılıklar → `architecture.md`. Sıra → `roadmap.md`.
 
@@ -11,7 +11,7 @@
 | | |
 | --- | --- |
 | **Ad** | GRAVITY HOPPER |
-| **Yapımcı** | BEŞ Studio |
+| **Yapımcı** | BES Stüdyo |
 | **Tür** | Hibrit-casual refleks kaçış (sonsuz tırmanış + kalıcı ilerleme) |
 | **Platform** | Android (Google Play), ileride web |
 | **Ekran** | Dikey, tek elle |
@@ -320,7 +320,7 @@ Tur başında ilk desen parçasına kadar boşluk: 25 m, tam vuruşa yuvarlanır
 - Tehlikeler tek tek tanıtılır; ilk sektör 3–5 turda geçilebilir olmalı.
 - İlk ölümden sonra sonuç ekranı ve ilk Glimmer'lar → "Yükseltmeler" düğmesi parlar.
 - FTUE bitince (ilk tur tamamlanınca) sonraki açılışlar **ana menüden** başlar (M4 Planlama Gözden Geçirmesi; gözden geçirilecek varsayım).
-- **Stüdyo giriş ekranı (M6-13; tasarım BEŞ Studio ekibinin, 2026-12-15):** her soğuk açılışta motor yüklendikten sonra BES Studio girişi oynar: nokta → logonun iki parçası çizgiyle çizilir → birleşme, halkalar ve parlama → yörünge → "BES | Studio" yazısı ve ilerleme çubuğu → logo büyüyerek solar. 6 sn'lik döngünün %93'ünde (5,58 sn) menüye, ilk açılışta tura geçer; zemin son evrede sıradaki ekranın rengine solar. Tek dokunuş girişi 0,25 sn'de soldurup geçer. Uygulama arka plandan dönerken gösterilmez. Süre kullanıcı kararıyla tasarımın tam uzunluğu (önceki hedef ek süre ≤ 1 sn idi; ADR-117). Boot ekranı düz kalır. Hareketin ve sürenin hissi kullanıcıda.
+- **Stüdyo giriş ekranı (M6-13; tasarım BES Stüdyo ekibinin, 2026-12-15):** her soğuk açılışta motor yüklendikten sonra BES Stüdyo girişi oynar: nokta → logonun iki parçası çizgiyle çizilir → birleşme, halkalar ve parlama → yörünge → "BES | Studio" yazısı ve ilerleme çubuğu → logo büyüyerek solar. 6 sn'lik döngünün %93'ünde (5,58 sn) menüye, ilk açılışta tura geçer; zemin son evrede sıradaki ekranın rengine solar. Tek dokunuş girişi 0,25 sn'de soldurup geçer. Uygulama arka plandan dönerken gösterilmez. Süre kullanıcı kararıyla tasarımın tam uzunluğu (önceki hedef ek süre ≤ 1 sn idi; ADR-117). Boot ekranı düz kalır. Hareketin ve sürenin hissi kullanıcıda.
 - **Uygulama (M5-07):** ilk parça 14 vuruşluk boş bir duvar, oyuncunun bulunduğu duvarda tek diken ve karşı duvarda üç Glimmer (çevirmeyi ödüllendirir). El, ekranın ortasında, alt yarıda: açık renkli, camgöbeği kenarlı; her saniye bir kez basar ve parmak ucundan bir halka yayılır. İlk çevirmede kaybolur. İlk sonuç ekranında Yükseltmeler düğmesi Glimmer yeşiline döner ve yavaşça büyüyüp küçülür. Uygulama ilk tur bitmeden kapanırsa sonraki açılış yine tanıtımla başlar.
 
 ## 19. Ses ve his

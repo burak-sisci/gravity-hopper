@@ -152,9 +152,9 @@ license = "SIL OFL 1.1"
 
 [sub_resource type="Resource" id="Entry_21"]
 script = ExtResource("2_entry")
-credits_row = "BEŞ Studio logosu (vektör yollar, `data/branding/studio_logo.tres`; ekibin açılış animasyonu tasarımından, 2026-12-15)"
+credits_row = "BES Stüdyo logosu (vektör yollar, `data/branding/studio_logo.tres`; ekibin açılış animasyonu tasarımından, 2026-12-15)"
 title = "CREDITS_STUDIO_LOGO"
-author = "BEŞ Studio"
+author = "STUDIO_NAME"
 license = "ABOUT_STUDIO_WORK"
 
 [sub_resource type="Resource" id="Entry_22"]

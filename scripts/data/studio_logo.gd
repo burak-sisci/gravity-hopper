@@ -1,6 +1,6 @@
 class_name StudioLogo
 extends Resource
-## BEŞ Studio logosunun vektör verisi ve renkleri (M6-13, data/branding/studio_logo.tres).
+## BES Stüdyo logosunun vektör verisi ve renkleri (M6-13, data/branding/studio_logo.tres).
 ## Üç parça (iki mercan parça + sarı çekirdek) SVG yolu olarak durur; her yol tek kapalı alt yol,
 ## yalnızca mutlak M, C ve Z içerir. Koordinatlar `view_box` uzayındadır (SVG birimi). Tasarım
 ## kaynağı: BES-Studio.dc.html (kullanıcı kararı 2026-12-15, tasarım olduğu gibi korunur).

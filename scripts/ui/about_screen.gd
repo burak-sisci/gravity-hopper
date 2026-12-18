@@ -75,7 +75,7 @@ func build() -> void:
 	_queue_heading("ABOUT_CREDITS")
 	for entry: CreditEntry in catalog.entries:
 		_queue(tr(entry.title), TITLE_PX, TITLE_COLOR)
-		_queue("%s · %s" % [entry.author, tr(entry.license)], BODY_PX, BODY_COLOR)
+		_queue("%s · %s" % [tr(entry.author), tr(entry.license)], BODY_PX, BODY_COLOR)
 	_queue_heading("ABOUT_GODOT")
 	_queue_paragraphs(Engine.get_license_text())
 	_queue_heading("ABOUT_THIRD_PARTY")

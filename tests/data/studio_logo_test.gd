@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## BEŞ Studio logo verisi (M6-13): üç yol .tres'ten yüklenir, Curve2D'ye doğru ayrışır, çokgen
+## BES Stüdyo logo verisi (M6-13): üç yol .tres'ten yüklenir, Curve2D'ye doğru ayrışır, çokgen
 ## olarak üçgenlenebilir (kendini kesmez) ve renkler zeminde okunur (ADR-076, ölçülebilir).
 
 const LOGO: StudioLogo = preload("res://data/branding/studio_logo.tres")

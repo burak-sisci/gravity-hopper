@@ -1,6 +1,6 @@
 class_name StudioIntro
 extends Control
-## Stüdyo giriş ekranı (M6-13): BEŞ Studio logosu açılışı. Tasarım (BES-Studio.dc.html, 390 × 844
+## Stüdyo giriş ekranı (M6-13): BES Stüdyo logosu açılışı. Tasarım (BES-Studio.dc.html, 390 × 844
 ## CSS pikseli, tek döngü T = 6 sn) olduğu gibi `_draw()` ile çizilir; her özellik CssKeyframes
 ## ile değerlendirilir (tablolar: StudioIntroTimeline). Zaman `_process(delta)` ile ilerler
 ## (yalnızca görsel; oyun mantığı yoktur). Döngünün %93'ünde (logo büyüyüp kaybolunca) `finished`

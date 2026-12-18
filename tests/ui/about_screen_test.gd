@@ -49,6 +49,21 @@ func test_catalog_matches_credits_md() -> void:
 	assert_array(rows).is_equal(expected)
 
 
+## Stüdyo adı (kullanıcı kararı 2026-12-18): Türkçede "BES Stüdyo", İngilizcede "BES Studio";
+## eski yazım "BEŞ" hiçbir dilde ekranda görünmez.
+func test_studio_name_per_locale() -> void:
+	var names: Dictionary[String, String] = {"tr": "BES Stüdyo", "en": "BES Studio"}
+	for locale: String in names:
+		TranslationServer.set_locale(locale)
+		var screen: AboutScreen = await _open(UI.ASPECTS[0])
+		var text: String = screen.shown_text()
+		assert_bool(text.contains(names[locale])).override_failure_message(
+				"%s: stüdyo adı '%s' yok" % [locale, names[locale]]).is_true()
+		assert_bool(text.contains("BEŞ")).override_failure_message(
+				"%s: eski yazım BEŞ ekranda" % locale).is_false()
+		screen.get_parent().queue_free()
+
+
 ## İki dilde: her atıf (başlık, yazar, lisans), Godot lisansı, her bileşen ve her lisans metni
 ## ekranda; çeviri anahtarı açıkta kalmaz.
 func test_shows_every_credit_and_license() -> void:
@@ -58,7 +73,7 @@ func test_shows_every_credit_and_license() -> void:
 		var text: String = _flat(screen.shown_text())
 		var expected: Array[String] = [_flat(Engine.get_license_text())]
 		for entry: CreditEntry in screen.catalog.entries:
-			expected.append_array([tr(entry.title), entry.author, tr(entry.license)])
+			expected.append_array([tr(entry.title), tr(entry.author), tr(entry.license)])
 		for component: Dictionary in Engine.get_copyright_info():
 			expected.append(String(component["name"]))
 		var licenses: Dictionary = Engine.get_license_info()
@@ -67,7 +82,7 @@ func test_shows_every_credit_and_license() -> void:
 		for part: String in expected:
 			assert_bool(text.contains(part)).override_failure_message("%s: yok '%s'" % [
 				locale, part.left(60)]).is_true()
-		for key: String in ["ABOUT_", "CREDITS_", "SETTINGS_ABOUT"]:
+		for key: String in ["ABOUT_", "CREDITS_", "SETTINGS_ABOUT", "STUDIO_"]:
 			assert_bool(text.contains(key)).override_failure_message("%s: açık anahtar %s" % [
 				locale, key]).is_false()
 		screen.get_parent().queue_free()

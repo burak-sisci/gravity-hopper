@@ -17,7 +17,7 @@
 
 | Varlık | Kaynak | Yazar | Lisans | Kullanıldığı yer |
 | --- | --- | --- | --- | --- |
-| BEŞ Studio logosu (vektör yollar, `data/branding/studio_logo.tres`; ekibin açılış animasyonu tasarımından, 2026-12-15) | Stüdyonun kendisi: ekibin açılış animasyonu tasarımı (`BES-Studio.dc.html`) | BEŞ Studio ekibi (ortak üretim) | Stüdyonun kendi eseri (bütün haklar BEŞ Studio'da) | Stüdyo giriş ekranı (`scenes/ui/studio_intro.tscn`; M6-13) |
+| BES Stüdyo logosu (vektör yollar, `data/branding/studio_logo.tres`; ekibin açılış animasyonu tasarımından, 2026-12-15) | Stüdyonun kendisi: ekibin açılış animasyonu tasarımı (`BES-Studio.dc.html`) | BES Stüdyo ekibi (ortak üretim) | Stüdyonun kendi eseri (bütün haklar BES Stüdyo'da) | Stüdyo giriş ekranı (`scenes/ui/studio_intro.tscn`; M6-13) |
 
 ## Sesler ve müzik
 
@@ -56,7 +56,7 @@ Kenney ses paketlerinden (CC0; atıf zorunlu değil ama veriliyor). Dosyalar de�
 | Font | Kaynak | Lisans | Kullanıldığı yer |
 | --- | --- | --- | --- |
 | Exo 2, Version 2.010 (`Exo2[wght].ttf`, değişken ağırlık; google/fonts `ofl/exo2`, blob `9cb2018`, 2026-10-15'te indirildi, değiştirilmedi). Copyright 2013 The Exo 2 Project Authors | [github.com/googlefonts/Exo-2.0](https://github.com/googlefonts/Exo-2.0) · [fonts.google.com/specimen/Exo+2](https://fonts.google.com/specimen/Exo+2) | [SIL OFL 1.1](https://openfontlicense.org) (`assets/fonts/exo2_OFL.txt`) | Oyunun tüm yazıları (`assets/fonts/exo2.ttf`; kalın kesim `exo2_bold.tres`, M3-17) |
-| Unbounded, Version 1.701 (`Unbounded[wght].ttf`, değişken ağırlık; google/fonts `ofl/unbounded`, blob `e3c064d`, 2026-12-15'te indirildi; wght 800 ve 300 durağan örnekleri, sırasıyla B,E,S ve S,t,u,d,i,o harflerine kırpıldı, fontTools 4.62.0 ile). Copyright 2022 The Unbounded Project Authors | [github.com/googlefonts/unbounded](https://github.com/googlefonts/unbounded) · [fonts.google.com/specimen/Unbounded](https://fonts.google.com/specimen/Unbounded) | [SIL OFL 1.1](https://openfontlicense.org) (`assets/fonts/unbounded_OFL.txt`) | BEŞ Studio yazısı, stüdyo giriş ekranı (`assets/fonts/unbounded_bes_800.ttf`, `unbounded_studio_300.ttf`; M6-13) |
+| Unbounded, Version 1.701 (`Unbounded[wght].ttf`, değişken ağırlık; google/fonts `ofl/unbounded`, blob `e3c064d`, 2026-12-15'te indirildi; wght 800 ve 300 durağan örnekleri, sırasıyla B,E,S ve S,t,u,d,i,o harflerine kırpıldı, fontTools 4.62.0 ile). Copyright 2022 The Unbounded Project Authors | [github.com/googlefonts/unbounded](https://github.com/googlefonts/unbounded) · [fonts.google.com/specimen/Unbounded](https://fonts.google.com/specimen/Unbounded) | [SIL OFL 1.1](https://openfontlicense.org) (`assets/fonts/unbounded_OFL.txt`) | BES Stüdyo yazısı, stüdyo giriş ekranı (`assets/fonts/unbounded_bes_800.ttf`, `unbounded_studio_300.ttf`; M6-13) |
 
 ## Geliştirme araçları ve eklentileri (yayın sürümüne girmez)
 
@@ -74,5 +74,5 @@ Kenney ses paketlerinden (CC0; atıf zorunlu değil ama veriliyor). Dosyalar de�
 
 | Varlık | Kaynak | Yazar | Lisans | Durum |
 | --- | --- | --- | --- | --- |
-| Uygulama ikonu (`branding/icon/*.svg`; kullanıcının `SonIcon.dc.html` tasarımından koordinatları değiştirilmeden aktarıldı, 2026-12-15) | Stüdyonun kendisi: ikon tasarımı | BEŞ Studio ekibi | Stüdyonun kendi eseri (bütün haklar BEŞ Studio'da) | Uygulama ikonu (Android başlatıcı ikonu, `icon.svg`); oyun içinde gösterilmez |
-| BEŞ Studio logosu, kaynak görsel (`branding/bes_studio_logo.jpeg`, 1254 × 1254 JPEG, 89,6 KB; 2026-11-23'te değiştirilmeden kopyalandı) | Stüdyonun kendisi | BEŞ Studio ekibi (ortak üretim) | Stüdyonun kendi eseri (bütün haklar BEŞ Studio'da) | Yalnızca kaynak; oyuna girmez |
+| Uygulama ikonu (`branding/icon/*.svg`; kullanıcının `SonIcon.dc.html` tasarımından koordinatları değiştirilmeden aktarıldı, 2026-12-15) | Stüdyonun kendisi: ikon tasarımı | BES Stüdyo ekibi | Stüdyonun kendi eseri (bütün haklar BES Stüdyo'da) | Uygulama ikonu (Android başlatıcı ikonu, `icon.svg`); oyun içinde gösterilmez |
+| BES Stüdyo logosu, kaynak görsel (`branding/bes_studio_logo.jpeg`, 1254 × 1254 JPEG, 89,6 KB; 2026-11-23'te değiştirilmeden kopyalandı) | Stüdyonun kendisi | BES Stüdyo ekibi (ortak üretim) | Stüdyonun kendi eseri (bütün haklar BES Stüdyo'da) | Yalnızca kaynak; oyuna girmez |
