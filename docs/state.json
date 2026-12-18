@@ -23,12 +23,6 @@
 
   "standard_queue": [
     {
-      "task": "M7-05",
-      "owner": "user",
-      "added": "2026-12-18",
-      "reason": "Gözden geçir (ADR-126): (1) Tur sonu ×2 turun bütün kazancını (sektör bonusu ve Çarpan dahil) katlar; GDD 'tur sonu Glimmer ×2' böyle okundu. (2) Benzetimde reklam izleyen oyuncunun gelirinin %60'ı reklamdan ve günde 18,8 reklam (günde oynanan tur 18 → 7). Claude'un görüşü: bu oran yüksek; oyuncu oynamak yerine reklam izlemeye itilebilir. Seri sınırı (günde 10) ya da ×2 oranı düşürülebilir; karar senin. (3) Seri ekranı ve ×2'nin telefonda hissi (test reklamıyla)."
-    },
-    {
       "task": "M7-03",
       "owner": "user",
       "added": "2026-12-16",
@@ -264,7 +258,7 @@
 
   "last_session": {
     "date_2026_12_18": "2026-12-18",
-    "summary_2026_12_18": "Standart mesai (09:09–09:55, telefon bağlı). M7-05 bitti (ADR-126): wip dalındaki yarım iş alındı, Sonnet ajanı check hatalarını düzeltti, belgeler yazıldı; tam kontrol TEMİZ (643 test). Redmi'de gerçek AdMob test reklamı uçtan uca ölçüldü: 12,5 sn'de yüklendi, tam ekran açıldı, ödül geldi (cüzdan 5969 → 5971, seri 2. adım, kalan 9), duraklama seriyi bozmadı, yeniden yükleme 2,8 sn. Ölçümde eski kayıtta seri tabanının 2'de kaldığı görüldü; ömür boyu ortalamayla doldurma eklendi. Not: test sırasında kullanıcının kaydına 2 Glimmer girdi.",
+    "summary_2026_12_18": "Standart mesai (09:09–09:55, telefon bağlı). M7-05 bitti (ADR-126): wip dalındaki yarım iş alındı, Sonnet ajanı check hatalarını düzeltti, belgeler yazıldı; tam kontrol TEMİZ (643 test). Redmi'de gerçek AdMob test reklamı uçtan uca ölçüldü: 12,5 sn'de yüklendi, tam ekran açıldı, ödül geldi (cüzdan 5969 → 5971, seri 2. adım, kalan 9), duraklama seriyi bozmadı, yeniden yükleme 2,8 sn. Ölçümde eski kayıtta seri tabanının 2'de kaldığı görüldü; ömür boyu ortalamayla doldurma eklendi. Not: test sırasında kullanıcının kaydına 2 Glimmer girdi. Kullanıcı kararı: reklamlar böyle kalır; Glimmer harcama yerleri ve yeni kozmetikler yayın sonrasına (roadmap 'Yayın sonrası'), gerçek veriye göre. M7-05 'gözden geçir' kuyruk satırı kapandı.",
     "date": "2026-12-16",
     "summary_2026_12_16": "Standart mesai (devam). Kullanıcı M6-07 (Play Console) ve M6-08'i (tanıdık testi) bitirdi; D-16 = B. M7-01: Gradle açıldı (ADR-119); Godot temayı dışa aktarmada yeniden yazıyor, açılış zemini #050a1a (APK kaynağında doğrulandı). Emülatör gh_api36 (Android 16, açık tema): yeni yapı 0/5 turda beyaz; eski yapı aynı koşulda 16 beyaz kare (≈ 2,3 sn). M6-06 kapandı (telefonda bakış kuyrukta). Yayın Gradle APK'sı cihaz başına 39,24 MB (tahmin 39,40); size_report saklanan (sıkıştırılmamış) .so'ları deflate ile sayıyor. Kullanıcı kararları: üç eklenti onaylı (ADR-120), paket adı şimdi com.besstudio.gravityhopper (ADR-121), Türkiye için kendi onay ekranımız (ADR-122). Mesai sonu (5 saatlik limit, kullanıcı durdurdu): Android eklentileri kuruldu (a10c96b; R8; kullanıcı kararıyla yalnızca 64 bit, 38,98/40 MB; ADR-125), R8'li yayın yapısı Redmi'de açıldı. M7-05 iş akışı yarıda durduruldu; yarım kod yerel 'wip/M7-05' dalında (c406287, denetlenmedi, gönderilmedi), main temiz.",
     "decisions_2026_12_16": "Kullanıcı M6-09'u tamamladı ve standard_queue'daki gözden geçirmeleri yanıtladı: M6-12 bantlar ve 'yoldaki Glimmer' onaylı; M6-05 pil ölçümü gereksiz (onaylandı); M6-11 sessiz kalite düşüşü uygun; M6-10 takılmanın nedeni dışarıda, oyunda değişiklik yok; M6-03 sektör giriş dalgası (11,7–12,9 ms) kabul; müzik 156 kbps, menü sesleri (M5-10), müzik–vuruş toleransı (M5-06) onaylı; M6-01 çentik payı, M5-04 iz kuşanma, M5 akışı, M4-16 fiyat toplamı, M4-14 profil, M5-02 notu, M5-07 tanıtım onaylı; M5-08 titreşim sistem dokunma geri bildirimine bağlı kalır. Telefonda denenecek: M6-13 stüdyo girişi, M6-06 ikon. Yeni kural: kullanıcının okuduğu her şey Türkçe. Telefonda onaylandı: ilk açılışta sistem ikonu görünmeden doğrudan stüdyo girişi geliyor (M6-13, ADR-124); uygulama ikonu ana ekranda iyi (M6-06); iki kuyruk satırı kapandı.",

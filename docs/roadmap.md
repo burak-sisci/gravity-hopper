@@ -378,6 +378,10 @@
 
 - [ ] 🤝 **Görünüş ve hikâye yeniden yapılandırması:** güncel plandaki adımlar bitince ele alınır. Yayından önce mi sonra mı olacağı M7 sonunda konuşulur.
 
+## Yayın sonrası (kullanıcı kararı, 2026-12-18)
+
+- [ ] 🤝 **Glimmer harcama yerleri ve yeni kozmetikler** (ADR-126 eki, GDD §21): benzetimde reklam izleyen oyuncu bütün yükseltmeleri 11 günde bitiriyor; sonrasında Glimmer'ın harcanacağı yer az. Yayından sonra gerçek veriye bakılır (7. ve 30. gün tutma, oyuncu başına günlük reklam, Glimmer birikimi). Buna göre harcama yerleri artırılır, yeni sürümde daha çok kozmetik (iz, koleksiyon) gelir. *Kabul:* benzetime "bütün yükseltmelerden sonra Glimmer'ın harcanabileceği gün sayısı" metriği eklenir ve hedef bantla test edilir.
+
 ---
 
 ## Sürekli işler (her aşamada)

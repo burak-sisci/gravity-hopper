@@ -365,6 +365,7 @@ Tur başında ilk desen parçasına kadar boşluk: 25 m, tam vuruşa yuvarlanır
   - **Sınır:** katlama 5. reklamda durur; günde en çok 10 seri reklamı. Bir günün en çok kazancı 111 × T ≈ 5,5 turluk kazanç (düzenli oyuncunun günlük kazancının ≈ %30'u). Neden (ölçülen): sınırsız ikiye katlamada 14 reklam (≈ 7 dk) 32.766 Glimmer verir; yükseltmelerin hepsi 26.220.
   - Değerler `TuningConfig`'e konur; M7-05'te ekonomi benzetimine "reklam izleyen oyuncu" eklenir ve tempo testi onu da ölçer.
   - **Ölçüm (M7-05, ADR-126; 40 oyuncu × 16 tohum):** reklam izleyen oyuncu (günlük seri sonuna kadar, her 2 turdan 1'inde ×2, izin varsa reklamla diriliş; reklam 30 sn ve günlük süreden düşer) bütün yükseltmeleri **11 günde** alır; düzenli oyuncu 13 gün (oran 0,85, test bandı 0,56–0,95). Gelirin %60'ı reklamdan, günde 18,8 reklam; günde oynanan tur 18 → 7. Tempo testi (`economy_model_test`) bu bandı denetler.
+- **Kullanıcı kararı (2026-12-18):** reklam kuralları olduğu gibi kalır (günde 10 seri reklamı, ×2, diriliş). Reklam izleyen oyuncunun ekonomiyi erken bitirmesine karşı çözüm reklamı kısmak değil, yayından sonra gerçek veriye göre Glimmer harcama yerlerini ve kozmetikleri artırmaktır (roadmap "Yayın sonrası").
 - **Tur sonu ×2:** turun bütün kazancını (toplanan Glimmer + sektör bonusu + Çarpan eki) ikiye katlar; tur başına bir kez.
 - **Kazanmak için ödeme (pay-to-win) yok.** Olası ileri adım: kozmetik iz paketleri.
 
